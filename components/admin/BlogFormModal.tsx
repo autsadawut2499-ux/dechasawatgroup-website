@@ -5,6 +5,7 @@ import { Modal } from "./Modal";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { ImageUploader } from "./ImageUploader";
+import { RichTextArea } from "./RichTextArea";
 import { fieldLabelClass, fieldInputClass } from "./formStyles";
 import { slugify } from "@/lib/utils";
 import type { BlogPost } from "@/lib/types";
@@ -131,14 +132,17 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
 
         <div>
           <label className={fieldLabelClass}>เนื้อหาบทความแบบเต็ม</label>
-          <textarea
+          <RichTextArea
             required
             rows={10}
             value={form.content}
-            onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-            className={fieldInputClass}
+            onChange={(content) => setForm((f) => ({ ...f, content }))}
             placeholder="เขียนเนื้อหาบทความแบบเต็มที่นี่... (เว้นบรรทัดว่างเพื่อแบ่งพารากราฟ)"
           />
+          <p className="mt-1.5 text-xs text-ink-faint">
+            เลือกข้อความแล้วกดปุ่ม <strong className="font-semibold">B</strong> หรือ <em>I</em> ด้านบนเพื่อทำตัวหนา/ตัวเอียง —
+            ระบบจะแสดงผลจริงบนหน้าเว็บบทความ
+          </p>
         </div>
 
         <div className="flex items-center gap-4 rounded-xl border border-ink/10 bg-surface-off p-4">

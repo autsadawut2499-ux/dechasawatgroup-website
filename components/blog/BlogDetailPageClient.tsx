@@ -9,6 +9,7 @@ import { FloatingContactButton } from "@/components/layout/FloatingContactButton
 import { Container } from "@/components/ui/Container";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { formatDate } from "@/lib/utils";
+import { FormattedText } from "@/lib/richText";
 
 interface BlogDetailPageClientProps {
   slug: string;
@@ -65,7 +66,7 @@ export function BlogDetailPageClient({ slug }: BlogDetailPageClientProps) {
                   .filter(Boolean)
                   .map((paragraph, index) => (
                     <p key={index} className="whitespace-pre-line">
-                      {paragraph}
+                      <FormattedText text={paragraph} />
                     </p>
                   ))}
               </div>
