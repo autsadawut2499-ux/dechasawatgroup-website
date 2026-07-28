@@ -1,10 +1,16 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { useContactMessagesSync } from "@/hooks/useContactMessagesSync";
+import { usePathname } from "next/navigation";
 
+/**
+ * Shared admin chrome (guard + sidebar). Page transitions intentionally do
+ * NOT use AnimatePresence mode="wait" around the App Router `{children}` —
+ * that pattern fights Next.js layout remounts and left Layout Customizer /
+ * Contact Messages blank until a hard refresh.
+ */
 export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
@@ -14,23 +20,23 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminGuard>
-      <div className="min-h-screen bg-surface-off">
-        <AdminSidebar />
-        <div className="pl-72">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="p-8"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
+      <AdminShellBody>{children}</AdminShellBody>
     </AdminGuard>
+  );
+}
+
+function AdminShellBody({ children }: { children: React.ReactNode }) {
+  // One shared contact-messages sync for the whole admin shell (sidebar badge
+  // + messages page) so tab switches reuse the same cache instead of flashing
+  // empty and re-subscribing from scratch.
+  useContactMessagesSync();
+
+  return (
+    <div className="min-h-screen bg-surface-off">
+      <AdminSidebar />
+      <div className="pl-72">
+        <div className="p-8">{children}</div>
+      </div>
+    </div>
   );
 }

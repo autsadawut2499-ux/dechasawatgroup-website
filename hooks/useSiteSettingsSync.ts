@@ -18,8 +18,12 @@ import type { SiteSettingsData } from "@/lib/types";
  * - Pushes local edits (from the Layout Customizer, etc.) back to Supabase.
  * No-ops entirely if Supabase env vars are not configured — the app then
  * keeps behaving exactly as before (localStorage only).
+ *
+ * `enabled` should stay false until Zustand persist rehydration finishes
+ * (see StoreHydration), so remote data is never overwritten by a late
+ * localStorage apply.
  */
-export function useSiteSettingsSync() {
+export function useSiteSettingsSync({ enabled = true }: { enabled?: boolean } = {}) {
   const isApplyingRemote = useRef(false);
   const initialized = useRef(false);
   // Once we know the table is missing, stop attempting further reads/writes
@@ -29,9 +33,10 @@ export function useSiteSettingsSync() {
   const channelId = useId();
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!enabled || !isSupabaseConfigured || !supabase) return;
     const client = supabase;
     let active = true;
+    initialized.current = false;
 
     (async () => {
       try {
@@ -43,6 +48,7 @@ export function useSiteSettingsSync() {
             content: mergeSettingsIntoContent(state.content, remote),
           }));
           isApplyingRemote.current = false;
+          useSupabaseStatusStore.getState().setSettingsTableMissing(false);
         } else {
           await upsertSiteSettings(extractSettings(useSiteStore.getState().content));
         }
@@ -54,7 +60,7 @@ export function useSiteSettingsSync() {
           console.error("[Supabase] Failed to load site settings:", err);
         }
       } finally {
-        initialized.current = true;
+        if (active) initialized.current = true;
       }
     })();
 
@@ -97,5 +103,5 @@ export function useSiteSettingsSync() {
       client.removeChannel(channel);
       unsubscribe();
     };
-  }, [channelId]);
+  }, [channelId, enabled]);
 }

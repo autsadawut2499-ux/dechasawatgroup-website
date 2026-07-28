@@ -268,12 +268,42 @@ export const useSiteStore = create<SiteStore>()(
       // from old cached data falling back to `DEFAULT_SITE_CONTENT`.
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<SiteStore> | undefined;
+        const persistedContent = persisted?.content;
         return {
           ...currentState,
           ...persisted,
           content: {
             ...currentState.content,
-            ...(persisted?.content ?? {}),
+            ...(persistedContent ?? {}),
+            // Deep-merge nested sections so fields added in later schema
+            // versions (e.g. services.backgroundImages, floatingContact)
+            // survive an older localStorage blob.
+            navbar: { ...currentState.content.navbar, ...persistedContent?.navbar },
+            hero: { ...currentState.content.hero, ...persistedContent?.hero },
+            services: {
+              ...currentState.content.services,
+              ...persistedContent?.services,
+              backgroundImages:
+                persistedContent?.services?.backgroundImages ??
+                currentState.content.services.backgroundImages,
+              items: persistedContent?.services?.items ?? currentState.content.services.items,
+            },
+            pricing: {
+              ...currentState.content.pricing,
+              ...persistedContent?.pricing,
+              items: persistedContent?.pricing?.items ?? currentState.content.pricing.items,
+            },
+            portfolio: {
+              ...currentState.content.portfolio,
+              ...persistedContent?.portfolio,
+              items: persistedContent?.portfolio?.items ?? currentState.content.portfolio.items,
+            },
+            contact: { ...currentState.content.contact, ...persistedContent?.contact },
+            footer: { ...currentState.content.footer, ...persistedContent?.footer },
+            floatingContact: {
+              ...currentState.content.floatingContact,
+              ...persistedContent?.floatingContact,
+            },
           },
         };
       },

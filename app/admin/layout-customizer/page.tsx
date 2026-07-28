@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { RotateCcw, Cloud, HardDrive, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { useSupabaseStatusStore } from "@/store/useSupabaseStatusStore";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
+import { refreshSiteSettingsFromRemote } from "@/lib/refreshSiteSettings";
 import { SectionCustomizerCard } from "@/components/admin/SectionCustomizerCard";
 import { SettingsCard } from "@/components/admin/SettingsCard";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 export default function LayoutCustomizerPage() {
   const content = useSiteStore((state) => state.content);
+  const hasHydrated = useSiteStore((state) => state.hasHydrated);
   const settingsTableMissing = useSupabaseStatusStore((state) => state.settingsTableMissing);
   const toggleSection = useSiteStore((state) => state.toggleSection);
   const updateSectionSettings = useSiteStore((state) => state.updateSectionSettings);
@@ -31,6 +33,35 @@ export default function LayoutCustomizerPage() {
   const updateFloatingContact = useSiteStore((state) => state.updateFloatingContact);
   const resetToDefault = useSiteStore((state) => state.resetToDefault);
   const [resetOpen, setResetOpen] = useState(false);
+  const [settingsReady, setSettingsReady] = useState(!isSupabaseConfigured);
+
+  // Re-pull remote settings every time this tab mounts so switching back
+  // from Messages/Content never shows a blank or stale form.
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setSettingsReady(true);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      await refreshSiteSettingsFromRemote();
+      if (!cancelled) setSettingsReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!hasHydrated || !settingsReady) {
+    return (
+      <div className="space-y-4">
+        <div className="h-8 w-56 animate-pulse rounded-lg bg-ink/5" />
+        <div className="h-4 w-80 animate-pulse rounded bg-ink/5" />
+        <div className="mt-8 h-40 animate-pulse rounded-xl2 bg-ink/5" />
+        <div className="h-40 animate-pulse rounded-xl2 bg-ink/5" />
+      </div>
+    );
+  }
 
   return (
     <div>

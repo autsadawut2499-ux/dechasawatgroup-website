@@ -24,23 +24,25 @@ export function ImageListUploader({
   helperText,
   aspectClassName = "aspect-video",
 }: ImageListUploaderProps) {
+  const images = values ?? [];
+
   const handleAdd = (url: string) => {
     if (!url) return;
-    onChange([...values, url]);
+    onChange([...images, url]);
   };
 
   const handleRemove = (url: string) => {
     if (isOwnStorageUrl(url)) {
       void deleteSiteImageByUrl(url);
     }
-    onChange(values.filter((v) => v !== url));
+    onChange(images.filter((v) => v !== url));
   };
 
   return (
     <div>
-      {values.length > 0 && (
+      {images.length > 0 && (
         <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {values.map((url, idx) => (
+          {images.map((url, idx) => (
             <div
               key={`${url}-${idx}`}
               className={cn(
@@ -73,7 +75,7 @@ export function ImageListUploader({
         value=""
         onChange={handleAdd}
         folder={folder}
-        label={values.length > 0 ? "เพิ่มรูปภาพอีก" : addLabel}
+        label={images.length > 0 ? "เพิ่มรูปภาพอีก" : addLabel}
         helperText={helperText}
         aspectClassName={aspectClassName}
       />

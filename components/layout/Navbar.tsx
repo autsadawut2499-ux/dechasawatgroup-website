@@ -6,7 +6,7 @@ import { Menu, X, Sparkles } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { cn, resolveNavHref } from "@/lib/utils";
 
 interface NavbarProps {
   /**
@@ -43,7 +43,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
       )}
     >
       <Container className="flex h-20 items-center justify-between">
-        <a href={forceSolid ? "/" : "#home"} className="group flex items-center gap-2">
+        <a href="/" className="group flex items-center gap-2">
           {navbar.logoImageUrl ? (
             <motion.img
               whileHover={{ scale: 1.06 }}
@@ -69,7 +69,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
           {navbar.links.map((link) => (
             <a
               key={link.id}
-              href={link.href}
+              href={resolveNavHref(link.href)}
               className={cn(
                 "relative text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-brand-gradient after:transition-all after:duration-300 hover:after:w-full",
                 scrolled ? "text-ink-soft hover:text-brand-blue" : "text-white/80 hover:text-white"
@@ -81,7 +81,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
         </nav>
 
         <div className="hidden lg:block">
-          <Button size="sm" onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}>
+          <Button size="sm" onClick={() => { window.location.href = "/#contact"; }}>
             {navbar.ctaLabel}
           </Button>
         </div>
@@ -121,7 +121,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
               {navbar.links.map((link) => (
                 <a
                   key={link.id}
-                  href={link.href}
+                  href={resolveNavHref(link.href)}
                   onClick={() => setOpen(false)}
                   className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-brand-blue"
                 >
@@ -133,7 +133,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
                 className="mt-2 w-full"
                 onClick={() => {
                   setOpen(false);
-                  document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
+                  window.location.href = "/#contact";
                 }}
               >
                 {navbar.ctaLabel}

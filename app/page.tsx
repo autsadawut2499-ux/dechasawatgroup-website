@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContactButton } from "@/components/layout/FloatingContactButton";
+import { HashScroll } from "@/components/layout/HashScroll";
 import { Hero } from "@/components/home/Hero";
 import { Services } from "@/components/home/Services";
 import { Pricing } from "@/components/home/Pricing";
@@ -31,6 +32,7 @@ export default function HomePage() {
   return (
     <>
       <StructuredData />
+      <HashScroll />
       <Navbar />
       <main>
         <Hero />

@@ -31,3 +31,26 @@ export function formatDate(iso: string) {
     return iso;
   }
 }
+
+/**
+ * Turns hash-only nav links (e.g. "#services") into absolute homepage paths
+ * ("/#services") so they still work when the user is on a subpage like /blog.
+ * Absolute paths, external URLs, and mailto/tel links are left unchanged.
+ */
+export function resolveNavHref(href: string) {
+  const trimmed = href.trim();
+  if (!trimmed) return "/";
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("tel:")
+  ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("#")) {
+    return `/${trimmed}`;
+  }
+  return trimmed;
+}

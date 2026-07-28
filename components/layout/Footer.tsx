@@ -5,6 +5,7 @@ import { Facebook, Instagram, Linkedin, ShieldCheck, Sparkles } from "lucide-rea
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
+import { resolveNavHref } from "@/lib/utils";
 
 const socials = [
   { icon: Facebook, href: "#", label: "Facebook" },
@@ -62,7 +63,7 @@ export function Footer() {
             <ul className="mt-4 space-y-3">
               {navbar.links.map((link) => (
                 <li key={link.id}>
-                  <a href={link.href} className="text-sm text-ink-soft transition-colors hover:text-brand-blue">
+                  <a href={resolveNavHref(link.href)} className="text-sm text-ink-soft transition-colors hover:text-brand-blue">
                     {link.label}
                   </a>
                 </li>
