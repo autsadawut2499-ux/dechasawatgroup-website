@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BlogDetailPageClient } from "@/components/blog/BlogDetailPageClient";
 import { fetchPublishedBlogPostBySlug } from "@/lib/blogApi";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
-import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, buildSocialMetadata, toAbsoluteHttpsUrl } from "@/lib/seo";
 
 interface BlogDetailPageProps {
   params: { slug: string };
@@ -27,25 +27,21 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   const image = post.featuredImageUrl || post.coverImageUrl;
+  const social = buildSocialMetadata({
+    title: post.title,
+    description: post.excerpt,
+    url,
+    type: "article",
+    publishedTime: post.createdAt,
+    images: image ? [toAbsoluteHttpsUrl(image)] : undefined,
+  });
 
   return {
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      url,
-      title: post.title,
-      description: post.excerpt,
-      publishedTime: post.createdAt,
-      images: image ? [{ url: image }] : undefined,
-    },
-    twitter: {
-      card: image ? "summary_large_image" : "summary",
-      title: post.title,
-      description: post.excerpt,
-      images: image ? [image] : undefined,
-    },
+    openGraph: social.openGraph,
+    twitter: social.twitter,
   };
 }
 

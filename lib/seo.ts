@@ -23,9 +23,90 @@ export const SITE_TITLE_TEMPLATE = `%s | ${SITE_NAME}`;
 export const SITE_DESCRIPTION_DEFAULT =
   "บริการรับทำเว็บไซต์ ขอนแก่น เว็บไซต์สำเร็จรูป ระบบ E-commerce และเว็บแอปพลิเคชัน โดย บริษัท เดชะสวัสดิ์ กรุ๊ป จำกัด ปรึกษาและออกแบบเบื้องต้นฟรี";
 
-export const SITE_OG_TITLE = "รับทำเว็บไซต์ ขอนแก่น | DechasawatGroup";
+export const SITE_OG_TITLE = "DECHASAWATGROUP | Website Creation and Digital Platform Development";
 export const SITE_OG_DESCRIPTION =
-  "ผู้เชี่ยวชาญด้านการพัฒนาเว็บไซต์และระบบซอฟต์แวร์สำเร็จรูปในขอนแก่น บริการปรึกษาและออกแบบฟรี";
+  "ผู้เชี่ยวชาญด้านการรับสร้างเว็บไซต์และพัฒนาแพลตฟอร์ม ครบจบในที่เดียว";
+
+/** Default social preview image (absolute HTTPS) — static 1200×630 asset in /public. */
+export const SITE_OG_IMAGE_PATH = "/og-image.jpg";
+export const SITE_OG_IMAGE_URL = `${SITE_URL}${SITE_OG_IMAGE_PATH}`;
+export const SITE_OG_IMAGE_ALT =
+  "DECHASAWATGROUP | Website Creation and Digital Platform Development";
+
+export const SITE_OG_IMAGE = {
+  url: SITE_OG_IMAGE_URL,
+  width: 1200,
+  height: 630,
+  alt: SITE_OG_IMAGE_ALT,
+  type: "image/jpeg" as const,
+};
+
+/**
+ * Forces a full absolute HTTPS URL for Open Graph / Twitter image tags.
+ * Relative paths are resolved against SITE_URL; http:// is upgraded to https://.
+ */
+export function toAbsoluteHttpsUrl(pathOrUrl: string | undefined | null): string {
+  const raw = (pathOrUrl || "").trim();
+  if (!raw) return SITE_OG_IMAGE_URL;
+  if (raw.startsWith("https://")) return raw;
+  if (raw.startsWith("http://")) return `https://${raw.slice("http://".length)}`;
+  return `${SITE_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
+}
+
+type OgImageInput = string | { url: string; width?: number; height?: number; alt?: string };
+
+/**
+ * Shared Open Graph + Twitter metadata so every page emits the required tags
+ * (og:title, og:description, og:image, og:url) with absolute HTTPS image URLs.
+ */
+export function buildSocialMetadata(options: {
+  title: string;
+  description: string;
+  url: string;
+  images?: OgImageInput[];
+  type?: "website" | "article";
+  publishedTime?: string;
+}) {
+  const imageList = (options.images?.length ? options.images : [SITE_OG_IMAGE]).map((item) => {
+    if (typeof item === "string") {
+      return {
+        url: toAbsoluteHttpsUrl(item),
+        width: 1200,
+        height: 630,
+        alt: SITE_OG_IMAGE_ALT,
+        type: item.endsWith(".jpg") || item.endsWith(".jpeg") ? "image/jpeg" : undefined,
+      };
+    }
+    return {
+      url: toAbsoluteHttpsUrl(item.url),
+      width: item.width ?? 1200,
+      height: item.height ?? 630,
+      alt: item.alt ?? SITE_OG_IMAGE_ALT,
+      type: SITE_OG_IMAGE.type,
+    };
+  });
+
+  const primaryImageUrl = imageList[0].url;
+
+  return {
+    openGraph: {
+      type: options.type ?? "website",
+      locale: "th_TH",
+      siteName: SITE_NAME,
+      url: options.url,
+      title: options.title,
+      description: options.description,
+      images: imageList,
+      ...(options.publishedTime ? { publishedTime: options.publishedTime } : {}),
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: options.title,
+      description: options.description,
+      images: [primaryImageUrl],
+    },
+  };
+}
 
 export const SITE_KEYWORDS = [
   "รับทำเว็บไซต์ ขอนแก่น",

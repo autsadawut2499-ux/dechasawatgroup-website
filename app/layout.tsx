@@ -8,6 +8,7 @@ import {
   SITE_TITLE_TEMPLATE,
   SITE_DESCRIPTION_DEFAULT,
   SITE_KEYWORDS,
+  buildSocialMetadata,
 } from "@/lib/seo";
 import "./globals.css";
 
@@ -20,6 +21,12 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+const social = buildSocialMetadata({
+  title: SITE_TITLE_DEFAULT,
+  description: SITE_DESCRIPTION_DEFAULT,
+  url: SITE_URL,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -35,19 +42,8 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   alternates: { canonical: SITE_URL },
-  openGraph: {
-    type: "website",
-    locale: "th_TH",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: SITE_TITLE_DEFAULT,
-    description: SITE_DESCRIPTION_DEFAULT,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_TITLE_DEFAULT,
-    description: SITE_DESCRIPTION_DEFAULT,
-  },
+  openGraph: social.openGraph,
+  twitter: social.twitter,
 };
 
 export const viewport: Viewport = {

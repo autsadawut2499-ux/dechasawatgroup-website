@@ -9,23 +9,20 @@ import { Pricing } from "@/components/home/Pricing";
 import { Portfolio } from "@/components/home/Portfolio";
 import { Contact } from "@/components/home/Contact";
 import { StructuredData } from "@/components/seo/StructuredData";
-import { SITE_URL, SITE_TITLE_DEFAULT, SITE_DESCRIPTION_DEFAULT, SITE_OG_TITLE, SITE_OG_DESCRIPTION } from "@/lib/seo";
+import { SITE_URL, SITE_TITLE_DEFAULT, SITE_DESCRIPTION_DEFAULT, SITE_OG_TITLE, SITE_OG_DESCRIPTION, buildSocialMetadata } from "@/lib/seo";
+
+const social = buildSocialMetadata({
+  title: SITE_OG_TITLE,
+  description: SITE_OG_DESCRIPTION,
+  url: SITE_URL,
+});
 
 export const metadata: Metadata = {
   title: SITE_TITLE_DEFAULT,
   description: SITE_DESCRIPTION_DEFAULT,
   alternates: { canonical: SITE_URL },
-  openGraph: {
-    type: "website",
-    url: SITE_URL,
-    title: SITE_OG_TITLE,
-    description: SITE_OG_DESCRIPTION,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_OG_TITLE,
-    description: SITE_OG_DESCRIPTION,
-  },
+  openGraph: social.openGraph,
+  twitter: social.twitter,
 };
 
 export default function HomePage() {
