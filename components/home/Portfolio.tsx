@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StaggerGroup, StaggerItem } from "@/components/ui/AnimatedSection";
 import type { PortfolioItem } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, parsePortfolioEmbed } from "@/lib/utils";
 
 export function Portfolio() {
   const portfolio = useSiteStore((state) => state.content.portfolio);
@@ -26,6 +26,8 @@ export function Portfolio() {
     if (activeCategory === "All") return items;
     return items.filter((item) => item.category === activeCategory);
   }, [items, activeCategory]);
+
+  const embed = selected?.link ? parsePortfolioEmbed(selected.link) : { embedSrc: null, openUrl: null };
 
   if (!portfolio.enabled) return null;
 
@@ -134,7 +136,7 @@ export function Portfolio() {
               exit={{ opacity: 0, scale: 0.92, y: 24 }}
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-glow"
+              className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto overflow-x-hidden rounded-2xl bg-white shadow-glow"
             >
               <button
                 onClick={() => setSelected(null)}
@@ -143,6 +145,8 @@ export function Portfolio() {
               >
                 <X className="h-4 w-4" />
               </button>
+
+              {/* Original beautiful cover image preview */}
               <div className="relative h-64 w-full sm:h-80">
                 {/* eslint-disable-next-line @next/next/no-img-element -- admin-provided URLs can be any external host */}
                 <img
@@ -151,21 +155,42 @@ export function Portfolio() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
+
               <div className="p-8">
                 <span className="inline-block rounded-full bg-brand-gradient-soft px-3 py-1 text-xs font-semibold text-brand-blue">
                   {selected.category}
                 </span>
                 <h3 className="mt-4 text-2xl font-bold text-ink">{selected.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-ink-soft">{selected.description}</p>
-                <a
-                  href={selected.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-6 py-3 text-sm font-medium text-white shadow-card transition-transform hover:scale-105"
-                >
-                  ดูรายละเอียดเพิ่มเติม
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
+
+                {/* Live embed preview (Canva HTML embed code or Canva view URL) */}
+                {embed.embedSrc ? (
+                  <div className="mt-6 overflow-hidden rounded-xl border border-ink/10 bg-surface-off shadow-soft">
+                    <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
+                      <iframe
+                        key={embed.embedSrc}
+                        src={embed.embedSrc}
+                        title={selected.title}
+                        className="absolute inset-0 h-full w-full border-0"
+                        loading="lazy"
+                        allowFullScreen
+                        allow="fullscreen"
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {embed.openUrl ? (
+                  <a
+                    href={embed.openUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-6 py-3 text-sm font-medium text-white shadow-card transition-transform hover:scale-105"
+                  >
+                    {embed.embedSrc ? "เปิดดูแบบเต็มหน้าจอ" : "ดูรายละเอียดเพิ่มเติม"}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                ) : null}
               </div>
             </motion.div>
           </motion.div>

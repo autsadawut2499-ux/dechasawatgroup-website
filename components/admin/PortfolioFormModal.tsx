@@ -88,13 +88,18 @@ export function PortfolioFormModal({ open, onClose, onSubmit, initialData }: Por
         />
 
         <div>
-          <label className={fieldLabelClass}>ลิงก์ผลงาน</label>
-          <input
+          <label className={fieldLabelClass}>ลิงก์ / โค้ด Embed ผลงาน</label>
+          <textarea
+            rows={4}
             value={form.link}
             onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
             className={fieldInputClass}
-            placeholder="https://..."
+            placeholder={'วางได้ 2 แบบ:\n1) โค้ด Embed จาก Canva (แนะนำ)\n2) ลิงก์ https://www.canva.com/design/.../view'}
           />
+          <p className="mt-1.5 text-xs text-ink-faint">
+            ใน Canva กด Share → Embed → Copy — วางโค้ด HTML ทั้งก้อนที่นี่ ระบบจะแสดงพรีวิวในหน้าต่างผลงาน
+            (ถ้าวางแค่ลิงก์เว็บทั่วไปที่ฝังไม่ได้ ระบบจะโชว์รูปปก + ปุ่มเปิดลิงก์ตามเดิม)
+          </p>
         </div>
 
         <div className="flex justify-end gap-3 pt-2">

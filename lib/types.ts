@@ -140,7 +140,10 @@ export interface BlogPost {
 export interface ContactMessage {
   id: string;
   name: string;
-  email: string;
+  /** Callback phone number (replaces the old email field on the public form). */
+  phone: string;
+  /** Selected service category from the contact form dropdown. */
+  serviceType: string;
   message: string;
   createdAt: string;
   read: boolean;

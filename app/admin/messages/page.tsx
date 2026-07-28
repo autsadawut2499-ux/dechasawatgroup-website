@@ -82,7 +82,18 @@ export default function MessagesPage() {
                       </span>
                       <div>
                         <div className="font-semibold text-ink">{msg.name}</div>
-                        <div className="text-xs text-ink-faint">{msg.email}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+                          {msg.phone ? (
+                            <a href={`tel:${msg.phone.replace(/[^0-9+]/g, "")}`} className="hover:text-brand-blue">
+                              {msg.phone}
+                            </a>
+                          ) : null}
+                          {msg.serviceType ? (
+                            <span className="rounded-full bg-brand-blue/10 px-2 py-0.5 font-medium text-brand-blue">
+                              {msg.serviceType}
+                            </span>
+                          ) : null}
+                        </div>
                         <p className="mt-3 text-sm leading-relaxed text-ink-soft">{msg.message}</p>
                         <div className="mt-3 text-xs text-ink-faint">{formatDate(msg.createdAt)}</div>
                       </div>

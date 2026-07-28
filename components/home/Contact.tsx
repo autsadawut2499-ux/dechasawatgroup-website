@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { useContactMessages } from "@/hooks/useContactMessages";
+import { CONTACT_SERVICE_OPTIONS } from "@/lib/contactForm";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
@@ -14,10 +15,17 @@ import { FloatingShapes } from "@/components/ui/FloatingShapes";
 const inputClasses =
   "w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-faint transition-all duration-300 focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-blue/10";
 
+const EMPTY_FORM = {
+  name: "",
+  phone: "",
+  serviceType: "",
+  message: "",
+};
+
 export function Contact() {
   const { contact } = useSiteStore((state) => state.content);
   const { addMessage } = useContactMessages();
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -25,11 +33,11 @@ export function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message || sending) return;
+    if (!form.name || !form.phone || !form.serviceType || !form.message || sending) return;
     setSending(true);
     try {
       await addMessage(form);
-      setForm({ name: "", email: "", message: "" });
+      setForm(EMPTY_FORM);
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 4000);
     } catch (err) {
@@ -82,7 +90,26 @@ export function Contact() {
               onSubmit={handleSubmit}
               className="relative rounded-xl2 border border-ink/5 bg-surface-off p-8 shadow-soft sm:p-10"
             >
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-ink">บริการที่สนใจ</label>
+                <select
+                  required
+                  value={form.serviceType}
+                  onChange={(e) => setForm((f) => ({ ...f, serviceType: e.target.value }))}
+                  className={inputClasses}
+                >
+                  <option value="" disabled>
+                    เลือกประเภทบริการ
+                  </option>
+                  {CONTACT_SERVICE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-ink">ชื่อ-นามสกุล</label>
                   <input
@@ -94,14 +121,16 @@ export function Contact() {
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-ink">อีเมล</label>
+                  <label className="mb-2 block text-sm font-medium text-ink">เบอร์โทรศัพท์ติดต่อกลับ</label>
                   <input
                     required
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                     className={inputClasses}
-                    placeholder="you@email.com"
+                    placeholder="08x-xxx-xxxx"
                   />
                 </div>
               </div>

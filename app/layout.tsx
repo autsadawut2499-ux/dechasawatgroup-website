@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Thai } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { StoreHydration } from "@/components/StoreHydration";
 import {
   SITE_URL,
@@ -21,6 +22,8 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+/** GA4 Measurement ID — override via env without a code change if needed. */
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-HDGQEBST13";
 
 const social = buildSocialMetadata({
   title: SITE_TITLE_DEFAULT,
@@ -67,6 +70,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans">
         <StoreHydration />
         {children}
+        {/* Loads gtag.js site-wide and sends page_view on App Router navigations. */}
+        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
       </body>
     </html>
   );

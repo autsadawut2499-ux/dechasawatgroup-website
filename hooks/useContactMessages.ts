@@ -19,7 +19,7 @@ interface UseContactMessagesResult {
   isRemote: boolean;
   /** True when Supabase is configured but the `contact_messages` table hasn't been created yet. */
   tableMissing: boolean;
-  addMessage: (message: { name: string; email: string; message: string }) => Promise<void>;
+  addMessage: (message: { name: string; phone: string; serviceType: string; message: string }) => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   deleteMessage: (id: string) => Promise<void>;
   /** Force a fresh pull from Supabase (used when entering the Messages tab). */

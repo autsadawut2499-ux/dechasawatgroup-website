@@ -22,3 +22,8 @@ export function isMissingTableError(error: unknown): boolean {
     /schema cache/i.test(message)
   );
 }
+
+/** Alias for missing-column failures (Postgres 42703 / PostgREST schema cache). */
+export function isMissingColumnError(error: unknown): boolean {
+  return isMissingTableError(error);
+}
