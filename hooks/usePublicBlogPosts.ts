@@ -74,10 +74,18 @@ interface UseBlogPostBySlugResult {
   tableMissing: boolean;
 }
 
+function slugsMatch(a: string, b: string) {
+  try {
+    return a.normalize("NFC") === b.normalize("NFC");
+  } catch {
+    return a === b;
+  }
+}
+
 /** Public-facing hook for the /blog/[slug] detail page: a single published post. */
 export function useBlogPostBySlug(slug: string): UseBlogPostBySlugResult {
   const localPost = useBlogStore(
-    (state) => state.posts.find((p) => p.slug === slug && p.published) ?? null
+    (state) => state.posts.find((p) => slugsMatch(p.slug, slug) && p.published) ?? null
   );
   const { posts, loading, tableMissing } = usePublishedBlogPosts();
 
@@ -85,5 +93,5 @@ export function useBlogPostBySlug(slug: string): UseBlogPostBySlugResult {
     return { post: localPost, loading: false, tableMissing: false };
   }
 
-  return { post: posts.find((p) => p.slug === slug) ?? null, loading, tableMissing };
+  return { post: posts.find((p) => slugsMatch(p.slug, slug)) ?? null, loading, tableMissing };
 }

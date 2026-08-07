@@ -7,10 +7,26 @@ import {
   createBlogPost,
   updateBlogPostRemote,
   deleteBlogPostRemote,
+  isDuplicateSlugError,
 } from "@/lib/blogApi";
 import { useBlogStore } from "@/store/useBlogStore";
 import { isMissingTableError } from "@/lib/supabaseErrors";
 import type { BlogPost } from "@/lib/types";
+
+function toBlogMutationError(error: unknown): Error {
+  if (isMissingTableError(error)) {
+    return new Error("ยังไม่พบตาราง blog_posts ใน Supabase — กรุณารันไฟล์ migration ก่อน");
+  }
+  if (isDuplicateSlugError(error)) {
+    return new Error("Slug นี้ถูกใช้กับบทความอื่นแล้ว กรุณาเปลี่ยนเป็นค่าอื่น");
+  }
+  if (error instanceof Error) return error;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = String((error as { message?: unknown }).message ?? "");
+    if (message) return new Error(message);
+  }
+  return new Error("บันทึกบทความไม่สำเร็จ กรุณาลองอีกครั้ง");
+}
 
 interface UseBlogPostsResult {
   posts: BlogPost[];
@@ -106,16 +122,33 @@ export function useBlogPosts(): UseBlogPostsResult {
     error,
     tableMissing,
     addPost: async (post) => {
-      await createBlogPost(post);
-      await refresh();
+      try {
+        await createBlogPost(post);
+        await refresh();
+      } catch (error) {
+        throw toBlogMutationError(error);
+      }
     },
     updatePost: async (id, post) => {
+      const previous = remotePosts;
       setRemotePosts((prev) => prev.map((p) => (p.id === id ? { ...p, ...post } : p)));
-      await updateBlogPostRemote(id, post);
+      try {
+        await updateBlogPostRemote(id, post);
+        await refresh();
+      } catch (error) {
+        setRemotePosts(previous);
+        throw toBlogMutationError(error);
+      }
     },
     deletePost: async (id) => {
+      const previous = remotePosts;
       setRemotePosts((prev) => prev.filter((p) => p.id !== id));
-      await deleteBlogPostRemote(id);
+      try {
+        await deleteBlogPostRemote(id);
+      } catch (error) {
+        setRemotePosts(previous);
+        throw toBlogMutationError(error);
+      }
     },
   };
 }

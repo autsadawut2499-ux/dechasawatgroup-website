@@ -7,16 +7,19 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContactButton } from "@/components/layout/FloatingContactButton";
 import { Container } from "@/components/ui/Container";
-import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { formatDate } from "@/lib/utils";
 import { FormattedText } from "@/lib/richText";
+import type { BlogPost } from "@/lib/types";
 
 interface BlogDetailPageClientProps {
   slug: string;
+  /** Server-fetched post so the page renders immediately (and stays visible for long articles). */
+  initialPost?: BlogPost | null;
 }
 
-export function BlogDetailPageClient({ slug }: BlogDetailPageClientProps) {
-  const { post, loading } = useBlogPostBySlug(slug);
+export function BlogDetailPageClient({ slug, initialPost = null }: BlogDetailPageClientProps) {
+  const { post: remotePost, loading } = useBlogPostBySlug(slug);
+  const post = remotePost ?? initialPost;
   const heroImage = post ? post.featuredImageUrl || post.coverImageUrl : "";
 
   return (
@@ -44,7 +47,7 @@ export function BlogDetailPageClient({ slug }: BlogDetailPageClientProps) {
               ไม่พบบทความที่คุณต้องการ อาจถูกลบไปแล้วหรือยังไม่ได้เผยแพร่
             </div>
           ) : (
-            <AnimatedSection>
+            <article>
               <span className="mt-8 flex items-center gap-1.5 text-xs font-medium text-ink-faint">
                 <CalendarDays className="h-3.5 w-3.5" />
                 {formatDate(post.createdAt)}
@@ -70,7 +73,7 @@ export function BlogDetailPageClient({ slug }: BlogDetailPageClientProps) {
                     </p>
                   ))}
               </div>
-            </AnimatedSection>
+            </article>
           )}
         </Container>
       </main>

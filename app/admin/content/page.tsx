@@ -61,6 +61,7 @@ export default function ContentManagerPage() {
     posts: blogPosts,
     isRemote: isBlogRemote,
     tableMissing: isBlogTableMissing,
+    error: blogError,
     addPost: addBlogPost,
     updatePost: updateBlogPost,
     deletePost: deleteBlogPost,
@@ -354,6 +355,12 @@ export default function ContentManagerPage() {
             <MissingTableBanner tableName="blog_posts" migrationFile="supabase/migrations/20260727_blog_posts.sql" />
           )}
 
+          {blogError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {blogError}
+            </div>
+          )}
+
           <div className="space-y-3">
             {blogPosts.map((item) => (
               <BlogRow
@@ -408,12 +415,15 @@ export default function ContentManagerPage() {
 
       <BlogFormModal
         open={blogModalOpen}
-        onClose={() => setBlogModalOpen(false)}
+        onClose={() => {
+          setBlogModalOpen(false);
+          setEditingBlog(null);
+        }}
         initialData={editingBlog}
         isSlugTaken={(slug, excludeId) => blogPosts.some((p) => p.slug === slug && p.id !== excludeId)}
-        onSubmit={(data) => {
-          if (editingBlog) updateBlogPost(editingBlog.id, data);
-          else addBlogPost(data);
+        onSubmit={async (data) => {
+          if (editingBlog) await updateBlogPost(editingBlog.id, data);
+          else await addBlogPost(data);
         }}
       />
 

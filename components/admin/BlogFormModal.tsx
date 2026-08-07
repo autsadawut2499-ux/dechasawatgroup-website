@@ -7,13 +7,14 @@ import { Switch } from "@/components/ui/Switch";
 import { ImageUploader } from "./ImageUploader";
 import { RichTextArea } from "./RichTextArea";
 import { fieldLabelClass, fieldInputClass } from "./formStyles";
+import { isDuplicateSlugError } from "@/lib/blogApi";
 import { slugify } from "@/lib/utils";
 import type { BlogPost } from "@/lib/types";
 
 interface BlogFormModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: Omit<BlogPost, "id" | "createdAt">) => void;
+  onSubmit: (data: Omit<BlogPost, "id" | "createdAt">) => void | Promise<void>;
   initialData?: BlogPost | null;
   /** Called before submit to check the slug isn't already used by another post. */
   isSlugTaken: (slug: string, excludeId?: string) => boolean;
@@ -29,14 +30,32 @@ const EMPTY_FORM = {
   published: true,
 };
 
+function toSaveErrorMessage(error: unknown): string {
+  if (isDuplicateSlugError(error)) {
+    return "Slug นี้ถูกใช้กับบทความอื่นแล้ว กรุณาเปลี่ยนเป็นค่าอื่น";
+  }
+  if (error && typeof error === "object") {
+    const err = error as { message?: string; code?: string };
+    if (err.message) return err.message;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return "บันทึกบทความไม่สำเร็จ กรุณาลองอีกครั้ง";
+}
+
 export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTaken }: BlogFormModalProps) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [slugEdited, setSlugEdited] = useState(false);
   const [slugError, setSlugError] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (open) {
       setSlugError(null);
+      setCoverError(null);
+      setFormError(null);
+      setSubmitting(false);
       setSlugEdited(Boolean(initialData));
       setForm(
         initialData
@@ -58,16 +77,48 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
     setForm((f) => ({ ...f, title, slug: slugEdited ? f.slug : slugify(title) }));
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.title || !form.excerpt || !form.content || !form.coverImageUrl) return;
+    setFormError(null);
+    setSlugError(null);
+
+    if (!form.title.trim() || !form.excerpt.trim() || !form.content.trim()) {
+      setFormError("กรุณากรอกชื่อบทความ คำอธิบายสั้น และเนื้อหาให้ครบ");
+      return;
+    }
+
+    if (!form.coverImageUrl) {
+      setCoverError("กรุณาอัปโหลดรูปหน้าปกก่อนบันทึก (ไฟล์รูปไม่เกิน 5MB)");
+      return;
+    }
+    setCoverError(null);
+
     const slug = form.slug.trim() || slugify(form.title);
     if (isSlugTaken(slug, initialData?.id)) {
       setSlugError("Slug นี้ถูกใช้กับบทความอื่นแล้ว กรุณาเปลี่ยนเป็นค่าอื่น");
       return;
     }
-    onSubmit({ ...form, slug, featuredImageUrl: form.featuredImageUrl || form.coverImageUrl });
-    onClose();
+
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        ...form,
+        title: form.title.trim(),
+        excerpt: form.excerpt.trim(),
+        slug,
+        featuredImageUrl: form.featuredImageUrl || form.coverImageUrl,
+      });
+      onClose();
+    } catch (error) {
+      const message = toSaveErrorMessage(error);
+      if (isDuplicateSlugError(error)) {
+        setSlugError(message);
+      } else {
+        setFormError(message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -81,6 +132,7 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
             onChange={(e) => handleTitleChange(e.target.value)}
             className={fieldInputClass}
             placeholder="เช่น 5 เทคนิคเลือกทำเว็บไซต์ให้ธุรกิจโตไว"
+            disabled={submitting}
           />
         </div>
 
@@ -95,6 +147,7 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
             }}
             className={fieldInputClass}
             placeholder="auto-generated-from-title"
+            disabled={submitting}
           />
           <p className="mt-1.5 text-xs text-ink-faint">
             หน้าเว็บจะแสดงที่ /blog/{form.slug || "..."} — สร้างอัตโนมัติจากชื่อบทความ แก้ไขเองได้
@@ -111,16 +164,23 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
             onChange={(e) => setForm((f) => ({ ...f, excerpt: e.target.value }))}
             className={fieldInputClass}
             placeholder="สรุปเนื้อหาบทความสั้น ๆ 1-2 บรรทัด..."
+            disabled={submitting}
           />
         </div>
 
-        <ImageUploader
-          value={form.coverImageUrl}
-          onChange={(url) => setForm((f) => ({ ...f, coverImageUrl: url }))}
-          folder="blog/covers"
-          label="รูปหน้าปก (แสดงในหน้ารายการบทความ)"
-          helperText="อัปโหลดรูปภาพจากคอมพิวเตอร์ของคุณโดยตรง — ระบบจะอัปโหลดขึ้น Supabase Storage ให้อัตโนมัติ"
-        />
+        <div>
+          <ImageUploader
+            value={form.coverImageUrl}
+            onChange={(url) => {
+              setCoverError(null);
+              setForm((f) => ({ ...f, coverImageUrl: url }));
+            }}
+            folder="blog/covers"
+            label="รูปหน้าปก (แสดงในหน้ารายการบทความ) *"
+            helperText="จำเป็นต้องมี — อัปโหลดรูปจากคอมพิวเตอร์ (ไม่เกิน 5MB) ระบบจะอัปโหลดขึ้น Supabase Storage ให้อัตโนมัติ"
+          />
+          {coverError && <p className="mt-1.5 text-xs text-red-500">{coverError}</p>}
+        </div>
 
         <ImageUploader
           value={form.featuredImageUrl}
@@ -161,11 +221,19 @@ export function BlogFormModal({ open, onClose, onSubmit, initialData, isSlugTake
           </div>
         </div>
 
+        {formError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {formError}
+          </div>
+        )}
+
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
             ยกเลิก
           </Button>
-          <Button type="submit">{initialData ? "บันทึกการแก้ไข" : "เพิ่มบทความ"}</Button>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? "กำลังบันทึก..." : initialData ? "บันทึกการแก้ไข" : "เพิ่มบทความ"}
+          </Button>
         </div>
       </form>
     </Modal>

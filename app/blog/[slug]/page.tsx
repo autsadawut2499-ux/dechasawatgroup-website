@@ -8,6 +8,15 @@ interface BlogDetailPageProps {
   params: { slug: string };
 }
 
+/** Next may pass a decoded or percent-encoded slug depending on the request. */
+function safeDecodeSlug(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 async function getPost(slug: string) {
   if (!isSupabaseConfigured) return null;
   try {
@@ -18,7 +27,7 @@ async function getPost(slug: string) {
 }
 
 export async function generateMetadata({ params }: BlogDetailPageProps): Promise<Metadata> {
-  const slug = decodeURIComponent(params.slug);
+  const slug = safeDecodeSlug(params.slug);
   const post = await getPost(slug);
 
   if (!post) {
@@ -46,7 +55,7 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
 }
 
 export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
-  const slug = decodeURIComponent(params.slug);
+  const slug = safeDecodeSlug(params.slug);
   const post = await getPost(slug);
 
   const jsonLd = post
@@ -73,7 +82,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <BlogDetailPageClient slug={slug} />
+      <BlogDetailPageClient slug={slug} initialPost={post} />
     </>
   );
 }
