@@ -55,6 +55,12 @@ export function resolveNavHref(href: string) {
   return trimmed;
 }
 
+/** True for http(s) links that should open in a new tab from the site nav. */
+export function isExternalNavHref(href: string) {
+  const resolved = resolveNavHref(href);
+  return resolved.startsWith("http://") || resolved.startsWith("https://");
+}
+
 /**
  * Converts a portfolio project URL into an iframe-friendly embed URL.
  * Canva design "view" links need the `?embed` flag; other https URLs are

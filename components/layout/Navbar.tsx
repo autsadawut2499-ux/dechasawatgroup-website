@@ -6,7 +6,7 @@ import { Menu, X, Sparkles } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { cn, resolveNavHref } from "@/lib/utils";
+import { cn, isExternalNavHref, resolveNavHref } from "@/lib/utils";
 
 interface NavbarProps {
   /**
@@ -16,13 +16,16 @@ interface NavbarProps {
    * white-on-white (invisible) until the user scrolls past 24px.
    */
   forceSolid?: boolean;
+  /** Dark chrome for Digital Store pages. */
+  theme?: "light" | "dark";
 }
 
-export function Navbar({ forceSolid = false }: NavbarProps = {}) {
+export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}) {
   const { navbar } = useSiteStore((state) => state.content);
   const [scrolledPast, setScrolledPast] = useState(false);
   const [open, setOpen] = useState(false);
   const scrolled = forceSolid || scrolledPast;
+  const dark = theme === "dark";
 
   useEffect(() => {
     if (forceSolid) return;
@@ -39,7 +42,13 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled ? "bg-white/80 shadow-soft backdrop-blur-lg" : "bg-transparent"
+        dark
+          ? scrolled
+            ? "border-b border-white/10 bg-luxury-navy/90 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+            : "bg-transparent"
+          : scrolled
+            ? "bg-white/80 shadow-soft backdrop-blur-lg"
+            : "bg-transparent"
       )}
     >
       <Container className="flex h-20 items-center justify-between">
@@ -59,25 +68,41 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
               <Sparkles className="h-5 w-5" />
             </motion.span>
           )}
-          <span className={cn("text-lg font-bold transition-colors duration-300", scrolled ? "text-ink" : "text-white")}>
+          <span
+            className={cn(
+              "text-lg font-bold transition-colors duration-300",
+              dark ? "text-white" : scrolled ? "text-ink" : "text-white"
+            )}
+          >
             {navbar.logoText}
-            <span className={scrolled ? "text-brand-blue" : "text-brand-blue-light"}>{navbar.logoSubText}</span>
+            <span className={dark || !scrolled ? "text-brand-blue-light" : "text-brand-blue"}>
+              {navbar.logoSubText}
+            </span>
           </span>
         </a>
 
         <nav className="hidden items-center gap-8 lg:flex">
-          {navbar.links.map((link) => (
-            <a
-              key={link.id}
-              href={resolveNavHref(link.href)}
-              className={cn(
-                "relative text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-brand-gradient after:transition-all after:duration-300 hover:after:w-full",
-                scrolled ? "text-ink-soft hover:text-brand-blue" : "text-white/80 hover:text-white"
-              )}
-            >
-              {link.label}
-            </a>
-          ))}
+          {navbar.links.map((link) => {
+            const href = resolveNavHref(link.href);
+            const external = isExternalNavHref(href);
+            return (
+              <a
+                key={link.id}
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className={cn(
+                  "relative text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-brand-gradient after:transition-all after:duration-300 hover:after:w-full",
+                  dark
+                    ? "text-white/70 hover:text-white"
+                    : scrolled
+                      ? "text-ink-soft hover:text-brand-blue"
+                      : "text-white/80 hover:text-white"
+                )}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="hidden lg:block">
@@ -90,7 +115,7 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
           onClick={() => setOpen((v) => !v)}
           className={cn(
             "flex h-10 w-10 items-center justify-center rounded-lg lg:hidden",
-            scrolled ? "text-ink" : "text-white"
+            dark ? "text-white" : scrolled ? "text-ink" : "text-white"
           )}
           aria-label="Toggle menu"
         >
@@ -115,19 +140,32 @@ export function Navbar({ forceSolid = false }: NavbarProps = {}) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-ink/5 bg-white/95 backdrop-blur-lg lg:hidden"
+            className={cn(
+              "overflow-hidden border-t backdrop-blur-lg lg:hidden",
+              dark ? "border-white/10 bg-luxury-charcoal/95" : "border-ink/5 bg-white/95"
+            )}
           >
             <Container className="flex flex-col gap-1 py-4">
-              {navbar.links.map((link) => (
-                <a
-                  key={link.id}
-                  href={resolveNavHref(link.href)}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-brand-blue"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navbar.links.map((link) => {
+                const href = resolveNavHref(link.href);
+                const external = isExternalNavHref(href);
+                return (
+                  <a
+                    key={link.id}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className={cn(
+                      "rounded-lg px-3 py-3 text-sm font-medium transition-colors",
+                      dark
+                        ? "text-white/80 hover:bg-white/5 hover:text-white"
+                        : "text-ink-soft hover:bg-ink/5 hover:text-brand-blue"
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
               <Button
                 size="sm"
                 className="mt-2 w-full"

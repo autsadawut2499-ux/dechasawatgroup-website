@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { useMessagesStore } from "@/store/useMessagesStore";
 import { useBlogStore } from "@/store/useBlogStore";
+import { useStoreProductStore } from "@/store/useStoreProductStore";
 import { useSiteSettingsSync } from "@/hooks/useSiteSettingsSync";
 
 /**
@@ -23,6 +24,7 @@ export function StoreHydration() {
         useSiteStore.persist.rehydrate(),
         useMessagesStore.persist.rehydrate(),
         useBlogStore.persist.rehydrate(),
+        useStoreProductStore.persist.rehydrate(),
       ]);
       if (!cancelled) setPersistReady(true);
     })();

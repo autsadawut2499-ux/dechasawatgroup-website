@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_SITE_CONTENT } from "@/lib/defaultData";
+import { mergeNavbarWithDefaults } from "@/lib/siteSettingsMapping";
 import { safeLocalStorage } from "@/lib/storage";
 import type {
   PortfolioItem,
@@ -278,7 +279,10 @@ export const useSiteStore = create<SiteStore>()(
             // Deep-merge nested sections so fields added in later schema
             // versions (e.g. services.backgroundImages, floatingContact)
             // survive an older localStorage blob.
-            navbar: { ...currentState.content.navbar, ...persistedContent?.navbar },
+            navbar: mergeNavbarWithDefaults({
+              ...currentState.content.navbar,
+              ...persistedContent?.navbar,
+            }),
             hero: { ...currentState.content.hero, ...persistedContent?.hero },
             services: {
               ...currentState.content.services,

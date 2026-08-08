@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { fetchPublishedBlogPosts } from "@/lib/blogApi";
+import { fetchPublishedStoreProducts } from "@/lib/storeApi";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 
 /**
@@ -8,8 +9,8 @@ import { isSupabaseConfigured } from "@/lib/supabaseClient";
  *
  * Covers every crawlable public surface on this site:
  * - Static: homepage + in-page sections linked from the nav (บริการ / ราคา / ผลงาน / ติดต่อเรา)
- * - Static: blog index
- * - Dynamic: every published blog post from Supabase
+ * - Static: blog index + digital store
+ * - Dynamic: every published blog post and store product from Supabase
  *
  * Admin routes (`/admin/*`) are intentionally excluded.
  */
@@ -42,8 +43,20 @@ async function getPublishedBlogPosts() {
   }
 }
 
+async function getPublishedStoreProducts() {
+  if (!isSupabaseConfigured) return [];
+  try {
+    return await fetchPublishedStoreProducts();
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getPublishedBlogPosts();
+  const [posts, storeProducts] = await Promise.all([
+    getPublishedBlogPosts(),
+    getPublishedStoreProducts(),
+  ]);
   const now = new Date();
 
   const newestPostDate =
@@ -73,6 +86,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: absoluteUrl("/store"),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
   ];
 
   const blogEntries: MetadataRoute.Sitemap = posts.map((post) => ({
@@ -82,5 +101,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...blogEntries];
+  const storeEntries: MetadataRoute.Sitemap = storeProducts.map((product) => ({
+    url: absoluteUrl(`/store/${product.slug}`),
+    lastModified: new Date(product.updatedAt || product.createdAt),
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries, ...storeEntries];
 }

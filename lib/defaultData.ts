@@ -11,6 +11,11 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { id: "nav_pricing", label: "ราคา", href: "/#pricing" },
       { id: "nav_portfolio", label: "ผลงาน", href: "/#portfolio" },
       { id: "nav_blog", label: "บทความ", href: "/blog" },
+      {
+        id: "nav_digital_store",
+        label: "คลังสินค้าดิจิตอล",
+        href: "/store",
+      },
       { id: "nav_contact", label: "ติดต่อเรา", href: "/#contact" },
     ],
     ctaLabel: "เริ่มต้นโปรเจกต์",

@@ -41,15 +41,23 @@ function parseInlineFormatting(text: string): InlineToken[] {
 }
 
 /** Renders a single line/paragraph of content, turning `**bold**` and `*italic*` into real markup. */
-export function FormattedText({ text }: { text: string }) {
+export function FormattedText({
+  text,
+  tone = "light",
+}: {
+  text: string;
+  /** Dark storefront pages need light bold text. */
+  tone?: "light" | "dark";
+}) {
   const tokens = parseInlineFormatting(text);
+  const boldClass = tone === "dark" ? "font-semibold text-white" : "font-semibold text-ink";
 
   return (
     <>
       {tokens.map((token, index) => {
         if (token.type === "bold") {
           return (
-            <strong key={index} className="font-semibold text-ink">
+            <strong key={index} className={boldClass}>
               {token.content}
             </strong>
           );
