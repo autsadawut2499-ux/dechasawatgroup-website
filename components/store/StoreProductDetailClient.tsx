@@ -10,6 +10,7 @@ import {
   FileStack,
   Layers3,
   MonitorSmartphone,
+  MessageCircle,
   Play,
   ShoppingCart,
   Sparkles,
@@ -28,6 +29,7 @@ import { cn, formatDate } from "@/lib/utils";
 import {
   STORE_PLATFORMS,
   formatStorePrice,
+  normalizeAuthorContactUrl,
   storeCategoryLabel,
   type StoreProduct,
 } from "@/lib/storeTypes";
@@ -123,6 +125,8 @@ export function StoreProductDetailClient({ slug, initialProduct = null }: StoreP
       </StoreShell>
     );
   }
+
+  const contactUrl = normalizeAuthorContactUrl(product.authorContactUrl);
 
   const platformLabels = product.platforms
     .map((id) => STORE_PLATFORMS.find((p) => p.id === id)?.label ?? id)
@@ -226,10 +230,10 @@ export function StoreProductDetailClient({ slug, initialProduct = null }: StoreP
                 </div>
               )}
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button
                   size="lg"
-                  className="flex-1 !bg-brand-blue hover:!bg-brand-blue-light"
+                  className="flex-1 !bg-brand-blue hover:!bg-brand-blue-light sm:min-w-[12rem]"
                   onClick={() => setCheckoutOpen(true)}
                 >
                   <ShoppingCart className="h-5 w-5" />
@@ -238,7 +242,7 @@ export function StoreProductDetailClient({ slug, initialProduct = null }: StoreP
                 {product.liveDemoUrl ? (
                   <Button
                     size="lg"
-                    className="flex-1 !border !border-emerald-400/40 !bg-emerald-500/15 !text-emerald-300 hover:!bg-emerald-500/25"
+                    className="flex-1 !border !border-emerald-400/40 !bg-emerald-500/15 !text-emerald-300 hover:!bg-emerald-500/25 sm:min-w-[10rem]"
                     onClick={() => {
                       document.getElementById("live-demo")?.scrollIntoView({
                         behavior: "smooth",
@@ -252,13 +256,24 @@ export function StoreProductDetailClient({ slug, initialProduct = null }: StoreP
                 ) : (
                   <Button
                     size="lg"
-                    className="flex-1 !border !border-white/10 !bg-white/5 !text-white/35"
+                    className="flex-1 !border !border-white/10 !bg-white/5 !text-white/35 sm:min-w-[10rem]"
                     disabled
                   >
                     <Play className="h-5 w-5" />
                     ยังไม่มี Live Demo
                   </Button>
                 )}
+                {contactUrl ? (
+                  <a
+                    href={contactUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#06C755]/45 bg-[#06C755]/15 px-8 py-4 text-base font-medium text-[#7dffb3] transition hover:bg-[#06C755]/25 sm:min-w-[12rem]"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                    ติดต่อผู้สร้าง
+                  </a>
+                ) : null}
               </div>
 
               <div className="border-b border-white/10">

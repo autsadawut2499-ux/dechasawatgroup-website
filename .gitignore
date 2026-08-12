@@ -26,6 +26,11 @@ yarn-error.log*
 .env*.local
 .env
 
+# Paid digital downloads (keep README / .gitkeep; ignore real archives)
+/private/store-downloads/*
+!/private/store-downloads/.gitkeep
+!/private/store-downloads/README.md
+
 # vercel
 .vercel
 

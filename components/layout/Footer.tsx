@@ -29,8 +29,8 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
       )}
     >
       <Container className="py-16">
-        <AnimatedSection className="grid grid-cols-1 gap-12 md:grid-cols-4">
-          <div className="md:col-span-2">
+        <AnimatedSection className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-4">
             <div className="flex items-center gap-2">
               {navbar.logoImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- admin-provided URLs can be any external host
@@ -78,7 +78,7 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
             </div>
           </div>
 
-          <div>
+          <div className="lg:col-span-2">
             <h4
               className={cn(
                 "text-sm font-semibold uppercase tracking-wide",
@@ -111,7 +111,67 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
             </ul>
           </div>
 
-          <div>
+          <div className="lg:col-span-3">
+            <h4
+              className={cn(
+                "text-sm font-semibold uppercase tracking-wide",
+                dark ? "text-white" : "text-ink"
+              )}
+            >
+              นโยบาย
+            </h4>
+            <ul className="mt-4 space-y-3">
+              <li>
+                <Link
+                  href="/legal#license"
+                  className={cn(
+                    "text-sm transition-colors",
+                    dark
+                      ? "text-white/60 hover:text-brand-blue-light"
+                      : "text-ink-soft hover:text-brand-blue"
+                  )}
+                >
+                  เงื่อนไขและสิทธิ์การใช้งาน (License)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/legal#refund"
+                  className={cn(
+                    "text-sm transition-colors",
+                    dark
+                      ? "text-white/60 hover:text-brand-blue-light"
+                      : "text-ink-soft hover:text-brand-blue"
+                  )}
+                >
+                  นโยบายการคืนเงิน
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/legal#support"
+                  className={cn(
+                    "text-sm transition-colors",
+                    dark
+                      ? "text-white/60 hover:text-brand-blue-light"
+                      : "text-ink-soft hover:text-brand-blue"
+                  )}
+                >
+                  การสนับสนุนหลังการขาย
+                </Link>
+              </li>
+            </ul>
+            <p
+              className={cn(
+                "mt-4 text-xs leading-relaxed",
+                dark ? "text-white/40" : "text-ink-faint"
+              )}
+            >
+              ซื้อ Template แล้วได้สิทธิ์ขาด · ไม่รับคืนเงินหลังจัดส่งไฟล์
+            </p>
+          </div>
+
+          <div className="lg:col-span-3">
             <h4
               className={cn(
                 "text-sm font-semibold uppercase tracking-wide",
@@ -155,23 +215,43 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
 
         <div
           className={cn(
-            "mt-12 flex flex-col items-center gap-3 border-t pt-8 text-center text-xs sm:flex-row sm:justify-between",
+            "mt-12 flex flex-col items-center gap-3 border-t pt-8 text-center text-xs sm:flex-row sm:flex-wrap sm:justify-between",
             dark ? "border-white/10 text-white/40" : "border-ink/5 text-ink-faint"
           )}
         >
           <span>{footer.copyright}</span>
-          <Link
-            href="/admin"
-            className={cn(
-              "inline-flex items-center gap-1.5 transition-colors",
-              dark
-                ? "text-white/35 hover:text-brand-blue-light"
-                : "text-ink-faint/70 hover:text-brand-blue"
-            )}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            ผู้ดูแลระบบ
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link
+              href="/legal#license"
+              className={cn(
+                "transition-colors",
+                dark ? "hover:text-brand-blue-light" : "hover:text-brand-blue"
+              )}
+            >
+              License
+            </Link>
+            <Link
+              href="/legal#refund"
+              className={cn(
+                "transition-colors",
+                dark ? "hover:text-brand-blue-light" : "hover:text-brand-blue"
+              )}
+            >
+              นโยบายคืนเงิน
+            </Link>
+            <Link
+              href="/admin"
+              className={cn(
+                "inline-flex items-center gap-1.5 transition-colors",
+                dark
+                  ? "text-white/35 hover:text-brand-blue-light"
+                  : "text-ink-faint/70 hover:text-brand-blue"
+              )}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              ผู้ดูแลระบบ
+            </Link>
+          </div>
         </div>
       </Container>
     </footer>

@@ -47,6 +47,7 @@ const EMPTY_FORM: FormState = {
   name: "",
   category: "web_app",
   authorName: "",
+  authorContactUrl: "",
   price: 0,
   isFree: false,
   shortIntro: "",
@@ -73,6 +74,7 @@ function toFormState(product: StoreProduct): FormState {
     name: product.name,
     category: product.category,
     authorName: product.authorName,
+    authorContactUrl: product.authorContactUrl ?? "",
     price: product.price,
     isFree: product.isFree,
     shortIntro: product.shortIntro,
@@ -182,6 +184,7 @@ export function StoreProductFormModal({
       name: form.name.trim(),
       category: form.category,
       authorName: form.authorName.trim(),
+      authorContactUrl: form.authorContactUrl.trim(),
       price: form.isFree ? 0 : Math.max(0, Number(form.price) || 0),
       isFree: form.isFree,
       currency: "THB",
@@ -267,6 +270,25 @@ export function StoreProductFormModal({
                 disabled={submitting}
               />
             </div>
+          </div>
+          <div>
+            <label className={fieldLabelClass} htmlFor="store-author-line-id">
+              LINE ID
+            </label>
+            <input
+              id="store-author-line-id"
+              name="authorContactUrl"
+              value={form.authorContactUrl}
+              onChange={(e) => setForm((f) => ({ ...f, authorContactUrl: e.target.value }))}
+              className={fieldInputClass}
+              placeholder="เช่น @dechasawat หรือ https://line.me/ti/p/@dechasawat"
+              autoComplete="off"
+              disabled={submitting}
+            />
+            <p className="mt-1.5 text-xs text-ink-faint">
+              บันทึกลงฟิลด์ author_contact_url — แสดงเป็นปุ่ม &quot;ติดต่อผู้สร้าง&quot; ในหน้ารายละเอียดสินค้า
+              (ใส่ LINE ID เช่น @xxx หรือลิงก์ LINE เต็มได้)
+            </p>
           </div>
           <div>
             <label className={fieldLabelClass}>Slug (ลิงก์สินค้า)</label>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { StoreProductDetailClient } from "@/components/store/StoreProductDetailClient";
 import { fetchPublishedStoreProductBySlug } from "@/lib/storeApi";
-import { getStoreSeedProductBySlug } from "@/lib/storeSeedData";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 import { SITE_URL, buildSocialMetadata, toAbsoluteHttpsUrl } from "@/lib/seo";
 
@@ -18,15 +17,12 @@ function safeDecodeSlug(raw: string) {
 }
 
 async function getProduct(slug: string) {
-  if (isSupabaseConfigured) {
-    try {
-      const remote = await fetchPublishedStoreProductBySlug(slug);
-      if (remote) return remote;
-    } catch {
-      // fall through to seed preview
-    }
+  if (!isSupabaseConfigured) return null;
+  try {
+    return await fetchPublishedStoreProductBySlug(slug);
+  } catch {
+    return null;
   }
-  return getStoreSeedProductBySlug(slug);
 }
 
 export async function generateMetadata({ params }: StoreDetailPageProps): Promise<Metadata> {

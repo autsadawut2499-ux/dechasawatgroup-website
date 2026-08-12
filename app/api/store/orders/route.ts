@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { notifyAdminNewStoreOrder } from "@/lib/lineNotify";
+import { getServerSupabase } from "@/lib/supabaseServer";
 import { SITE_URL } from "@/lib/seo";
 
 export const runtime = "nodejs";
@@ -15,13 +15,6 @@ interface OrderBody {
   customerEmail?: string;
   customerPhone?: string;
   customerNote?: string;
-}
-
-function getServerSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
 }
 
 export async function POST(request: Request) {

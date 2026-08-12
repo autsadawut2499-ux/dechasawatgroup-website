@@ -3,7 +3,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { StoreProduct, StoreProductInput } from "@/lib/storeTypes";
-import { STORE_SEED_PRODUCTS } from "@/lib/storeSeedData";
 import { generateId } from "@/lib/utils";
 import { safeLocalStorage } from "@/lib/storage";
 
@@ -14,11 +13,11 @@ interface StoreProductStore {
   deleteProduct: (id: string) => void;
 }
 
-/** Local fallback when Supabase env vars are not configured. */
+/** Local fallback when Supabase env vars are not configured. Starts empty (no mock catalog). */
 export const useStoreProductStore = create<StoreProductStore>()(
   persist(
     (set) => ({
-      products: STORE_SEED_PRODUCTS,
+      products: [],
       addProduct: (product) =>
         set((state) => {
           const now = new Date().toISOString();
@@ -38,7 +37,8 @@ export const useStoreProductStore = create<StoreProductStore>()(
       deleteProduct: (id) => set((state) => ({ products: state.products.filter((item) => item.id !== id) })),
     }),
     {
-      name: "dechasawat-store-products",
+      // Bump key so any previously persisted mock/seed products are discarded.
+      name: "dechasawat-store-products-v2",
       storage: createJSONStorage(() => safeLocalStorage),
       skipHydration: true,
     }

@@ -59,6 +59,8 @@ export interface StoreProduct {
   name: string;
   category: StoreProductCategory;
   authorName: string;
+  /** LINE ID, line.me URL, or other creator contact link. */
+  authorContactUrl: string;
   price: number;
   isFree: boolean;
   currency: "THB";
@@ -106,4 +108,17 @@ export function parseLines(text: string): string[] {
 
 export function linesToText(lines: string[]): string {
   return lines.join("\n");
+}
+
+/**
+ * Normalize admin-entered LINE ID / contact value into an openable URL.
+ * Accepts full https URLs, line.me / lin.ee hosts, or bare @ids.
+ */
+export function normalizeAuthorContactUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(line\.me|lin\.ee)\//i.test(trimmed)) return `https://${trimmed}`;
+  const id = trimmed.startsWith("@") ? trimmed : `@${trimmed.replace(/^@+/, "")}`;
+  return `https://line.me/ti/p/${encodeURIComponent(id)}`;
 }

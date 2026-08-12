@@ -158,9 +158,9 @@ export function StorePageClient() {
           ) : (
             <div className="mt-14 rounded-xl2 border border-dashed border-white/15 bg-luxury-charcoal/60 px-6 py-16 text-center">
               <LayoutGrid className="mx-auto h-10 w-10 text-white/30" />
-              <h2 className="mt-4 text-lg font-semibold text-white">ยังไม่มีสินค้าในหมวดนี้</h2>
+              <h2 className="mt-4 text-lg font-semibold text-white">ยังไม่มีสินค้า</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/50">
-                เพิ่มสินค้าได้จากแอดมินเมนู Digital Store — รองรับ Web Apps, Plugins, Tools และ PWA
+                พื้นที่ว่างพร้อมรองรับสินค้าจริง — เพิ่มและเผยแพร่ได้จากแอดมินเมนู Digital Store
               </p>
             </div>
           )}

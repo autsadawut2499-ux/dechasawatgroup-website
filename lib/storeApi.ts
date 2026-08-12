@@ -15,6 +15,7 @@ const COLUMNS = [
   "name",
   "category",
   "author_name",
+  "author_contact_url",
   "price",
   "is_free",
   "currency",
@@ -44,6 +45,7 @@ interface StoreProductRow {
   name: string;
   category: StoreProductCategory;
   author_name: string;
+  author_contact_url?: string | null;
   price: number | string;
   is_free: boolean;
   currency: string;
@@ -96,6 +98,7 @@ function fromRow(row: StoreProductRow): StoreProduct {
     name: row.name,
     category: row.category,
     authorName: row.author_name,
+    authorContactUrl: row.author_contact_url ?? "",
     price: Number(row.price) || 0,
     isFree: Boolean(row.is_free),
     currency: "THB",
@@ -126,6 +129,7 @@ function toRowPayload(product: Partial<StoreProductInput>) {
   if (product.name !== undefined) payload.name = product.name;
   if (product.category !== undefined) payload.category = product.category;
   if (product.authorName !== undefined) payload.author_name = product.authorName;
+  if (product.authorContactUrl !== undefined) payload.author_contact_url = product.authorContactUrl;
   if (product.price !== undefined) payload.price = product.price;
   if (product.isFree !== undefined) payload.is_free = product.isFree;
   if (product.currency !== undefined) payload.currency = product.currency;

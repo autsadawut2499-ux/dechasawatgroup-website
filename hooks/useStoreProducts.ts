@@ -12,7 +12,6 @@ import {
 } from "@/lib/storeApi";
 import { isMissingTableError } from "@/lib/supabaseErrors";
 import { useStoreProductStore } from "@/store/useStoreProductStore";
-import { STORE_SEED_PRODUCTS } from "@/lib/storeSeedData";
 import type { StoreProduct, StoreProductInput } from "@/lib/storeTypes";
 
 function toStoreMutationError(error: unknown): Error {
@@ -181,14 +180,10 @@ export function usePublishedStoreProducts(): UsePublishedStoreProductsResult {
 
   if (!isSupabaseConfigured) {
     return {
-      products: localProducts.length ? localProducts : STORE_SEED_PRODUCTS,
+      products: localProducts,
       loading: false,
     };
   }
 
-  // Preview mock catalog when the live table is empty / missing.
-  const products =
-    !loading && remoteProducts.length === 0 ? STORE_SEED_PRODUCTS : remoteProducts;
-
-  return { products, loading };
+  return { products: remoteProducts, loading };
 }

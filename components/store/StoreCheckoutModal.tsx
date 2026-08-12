@@ -24,6 +24,8 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
   const [error, setError] = useState<string | null>(null);
   const [doneOrderId, setDoneOrderId] = useState<string | null>(null);
 
+  const isPaidCheckout = !product.isFree && product.price > 0;
+
   const resetAndClose = () => {
     setName("");
     setEmail("");
@@ -42,9 +44,31 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
       setError("กรุณากรอกชื่อและเบอร์โทรศัพท์");
       return;
     }
-
     setSubmitting(true);
     try {
+      if (isPaidCheckout) {
+        const res = await fetch("/api/store/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: product.id,
+            productSlug: product.slug,
+            customerName: name.trim(),
+            customerEmail: email.trim(),
+            customerPhone: phone.trim(),
+            customerNote: note.trim(),
+          }),
+        });
+        const data = (await res.json()) as { error?: string; url?: string; orderId?: string };
+        if (!res.ok || !data.url) {
+          setError(data.error || "สร้างลิงก์ชำระเงินไม่สำเร็จ");
+          return;
+        }
+        // Stripe Hosted Checkout — full redirect (no popup)
+        window.location.href = data.url;
+        return;
+      }
+
       const res = await fetch("/api/store/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -77,15 +101,15 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
     <Modal
       open={open}
       onClose={resetAndClose}
-      title={product.isFree ? "ยืนยันรับสินค้า" : "ซื้อเลย / ยืนยันคำสั่งซื้อ"}
+      title={isPaidCheckout ? "Guest Checkout · Stripe" : "ยืนยันรับสินค้า"}
       size="lg"
       tone="dark"
     >
       {doneOrderId ? (
         <div className="space-y-4">
           <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-            รับคำสั่งซื้อแล้ว{doneOrderId !== "ok" ? ` (รหัส ${doneOrderId.slice(0, 8)}…)` : ""} — ทีมงานได้รับแจ้งเตือนแล้ว
-            และจะติดต่อกลับทางโทรศัพท์/อีเมลเพื่อชำระเงินและส่งไฟล์ให้คุณ
+            รับคำสั่งซื้อแล้ว{doneOrderId !== "ok" ? ` (รหัส ${doneOrderId.slice(0, 8)}…)` : ""} —
+            ทีมงานได้รับแจ้งเตือนแล้วและจะติดต่อกลับเพื่อส่งไฟล์ให้คุณ
           </div>
           <p className="text-sm text-white/60">
             สินค้า: <span className="font-semibold text-white">{product.name}</span>
@@ -109,8 +133,9 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
               </span>
             </div>
             <p className="mt-2 text-xs text-white/40">
-              กดยืนยันแล้วระบบจะบันทึกออเดอร์และแจ้งเตือนแอดมินทันที จากนั้นทีมงานจะส่งช่องทางชำระเงิน
-              และปลดล็อกไฟล์หลังชำระสำเร็จ
+              {isPaidCheckout
+                ? "ไม่ต้องสมัครสมาชิก — กดชำระเงินแล้วไปหน้า Stripe Checkout หลังจ่ายสำเร็จจะกลับมาที่ /success พร้อมปุ่มดาวน์โหลดไฟล์ทันที"
+                : "สินค้าฟรี — กดยืนยันแล้วระบบจะบันทึกออเดอร์และแจ้งเตือนแอดมิน"}
             </p>
           </div>
 
@@ -138,14 +163,14 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
               />
             </div>
             <div>
-              <label className={darkLabel}>อีเมล</label>
+              <label className={darkLabel}>อีเมล (ไม่บังคับ)</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={darkInput}
                 disabled={submitting}
-                placeholder="สำหรับรับไฟล์ / ใบเสร็จ"
+                placeholder="ถ้ามี — Stripe ใช้เป็นใบเสร็จ"
               />
             </div>
           </div>
@@ -177,7 +202,13 @@ export function StoreCheckoutModal({ open, onClose, product }: StoreCheckoutModa
               ยกเลิก
             </Button>
             <Button type="submit" className="!bg-brand-blue hover:!bg-brand-blue-light" disabled={submitting}>
-              {submitting ? "กำลังส่ง..." : product.isFree ? "ยืนยันรับสินค้า" : "ยืนยันซื้อเลย"}
+              {submitting
+                ? isPaidCheckout
+                  ? "กำลังเปิด Stripe..."
+                  : "กำลังส่ง..."
+                : isPaidCheckout
+                  ? "ชำระเงินด้วย Stripe"
+                  : "ยืนยันรับสินค้า"}
             </Button>
           </div>
         </form>
