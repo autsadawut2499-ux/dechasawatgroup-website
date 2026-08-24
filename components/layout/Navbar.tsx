@@ -57,7 +57,7 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
             <motion.img
               whileHover={{ scale: 1.06 }}
               src={navbar.logoImageUrl}
-              alt={`${navbar.logoText} ${navbar.logoSubText}`}
+              alt="SkyNine"
               className="h-10 w-10 rounded-xl object-cover shadow-card"
             />
           ) : (
@@ -74,9 +74,9 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
               dark ? "text-white" : scrolled ? "text-ink" : "text-white"
             )}
           >
-            {navbar.logoText}
+            Sky
             <span className={dark || !scrolled ? "text-brand-blue-light" : "text-brand-blue"}>
-              {navbar.logoSubText}
+              Nine
             </span>
           </span>
         </a>

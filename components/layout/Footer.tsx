@@ -36,7 +36,7 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
                 // eslint-disable-next-line @next/next/no-img-element -- admin-provided URLs can be any external host
                 <img
                   src={navbar.logoImageUrl}
-                  alt={`${navbar.logoText} ${navbar.logoSubText}`}
+                  alt="SkyNine"
                   loading="lazy"
                   decoding="async"
                   className="h-9 w-9 rounded-xl object-cover"
@@ -47,8 +47,8 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
                 </span>
               )}
               <span className={cn("text-lg font-bold", dark ? "text-white" : "text-ink")}>
-                {navbar.logoText}
-                <span className={dark ? "text-brand-blue-light" : "text-brand-blue"}>{navbar.logoSubText}</span>
+                Sky
+                <span className={dark ? "text-brand-blue-light" : "text-brand-blue"}>Nine</span>
               </span>
             </div>
             <p
