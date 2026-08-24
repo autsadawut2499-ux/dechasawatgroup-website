@@ -75,6 +75,7 @@ export default function EditorPage() {
     const qSlug = params.get("slug");
     const qPaywall = params.get("paywall");
     const qStatus = params.get("status");
+    const qSessionId = params.get("session_id");
 
     if (qSlug) {
       setSlug(qSlug);
@@ -85,6 +86,9 @@ export default function EditorPage() {
       } else if (qStatus === "success") {
         setMode("success");
         setMessage("ชำระเงินสำเร็จ กำลังตรวจสอบสถานะ...");
+        if (qSessionId) {
+          verifyPayment(qSessionId, qSlug);
+        }
       } else if (qStatus === "cancel") {
         setMode("paywall");
         setMessage("การชำระเงินถูกยกเลิก กรุณาเลือกแพลนใหม่อีกครั้ง");
@@ -119,6 +123,27 @@ export default function EditorPage() {
     } catch {
       setError("ไม่สามารถโหลดสถานะเว็บไซต์");
       return null;
+    }
+  }
+
+  async function verifyPayment(sessionId: string, target: string) {
+    try {
+      const res = await fetch("/api/verify-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, slug: target }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setMessage("ระบบตรวจสอบการชำระเงินสำเร็จ กำลังอัปเดตสถานะ...");
+        await fetchStatus(target);
+      } else {
+        setError(data.error || "ตรวจสอบการชำระเงินไม่สำเร็จ");
+      }
+    } catch {
+      setError("ไม่สามารถตรวจสอบการชำระเงินได้");
     }
   }
 
