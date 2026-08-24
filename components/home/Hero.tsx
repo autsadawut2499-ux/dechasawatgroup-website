@@ -71,8 +71,9 @@ export function Hero() {
           >
             สร้างเว็บไซต์
             <span className="bg-gradient-to-r from-brand-blue-light to-brand-purple-light bg-clip-text text-transparent">
-              {" "}ด้วยตัวคุณเอง
+              {" "}กับ AI
             </span>
+            {" "}ด้วยตัวคุณเอง
           </motion.h1>
 
           <motion.p
