@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Cloud, Menu, X } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -65,7 +65,7 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
               whileHover={{ rotate: 12, scale: 1.08 }}
               className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-card"
             >
-              <Sparkles className="h-5 w-5" />
+              <Cloud className="h-5 w-5" />
             </motion.span>
           )}
           <span

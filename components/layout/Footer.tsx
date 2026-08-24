@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Facebook, Instagram, Linkedin, ShieldCheck, Sparkles } from "lucide-react";
+import { Cloud, Facebook, Instagram, Linkedin, ShieldCheck } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
@@ -43,7 +43,7 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
                 />
               ) : (
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white">
-                  <Sparkles className="h-4 w-4" />
+                  <Cloud className="h-4 w-4" />
                 </span>
               )}
               <span className={cn("text-lg font-bold", dark ? "text-white" : "text-ink")}>

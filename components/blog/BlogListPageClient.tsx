@@ -24,7 +24,7 @@ export function BlogListPageClient() {
             </span>
             <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">บทความ &amp; ข่าวสาร</h1>
             <p className="mt-4 text-base text-ink-soft sm:text-lg">
-              อัปเดตความรู้ เทคนิค และเรื่องราวจากทีมงาน Dechasawatgroup
+              อัปเดตความรู้ เทคนิค และเรื่องราวจากทีมงาน SkyNine
             </p>
           </AnimatedSection>
 

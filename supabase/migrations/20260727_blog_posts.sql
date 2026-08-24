@@ -1,4 +1,4 @@
--- Dechasawatgroup — Blog system (list + detail + admin management)
+-- SkyNine — Blog system (list + detail + admin management)
 -- Run this once in your Supabase project's SQL Editor:
 -- https://supabase.com/dashboard/project/_/sql/new
 --
@@ -87,10 +87,10 @@ insert into public.blog_posts
   (title, slug, excerpt, content, cover_image_url, featured_image_url, published)
 select * from (values
   (
-    'ยินดีต้อนรับสู่บล็อกของ Dechasawatgroup',
+    'ยินดีต้อนรับสู่บล็อกของ SkyNine',
     'welcome-to-dechasawatgroup-blog',
     'พื้นที่แบ่งปันความรู้ เทคนิค และอัปเดตข่าวสารด้านการพัฒนาเว็บไซต์และแพลตฟอร์มออนไลน์จากทีมงานของเรา',
-    'ยินดีต้อนรับสู่บล็อกของ Dechasawatgroup!' || chr(10) || chr(10) ||
+    'ยินดีต้อนรับสู่บล็อกของ SkyNine!' || chr(10) || chr(10) ||
     'ที่นี่เราจะแบ่งปันความรู้ เทคนิค เคล็ดลับ และเรื่องราวที่น่าสนใจเกี่ยวกับการพัฒนาเว็บไซต์ แพลตฟอร์มออนไลน์ และเทคโนโลยีที่เกี่ยวข้อง เพื่อช่วยให้ธุรกิจของคุณเติบโตในโลกดิจิทัลได้อย่างมั่นใจ' || chr(10) || chr(10) ||
     'ติดตามบทความใหม่ ๆ ได้เร็ว ๆ นี้ หรือแก้ไข/เพิ่มบทความของคุณเองได้ทันทีจากหน้าแอดมิน (จัดการเนื้อหา & การ์ด > บทความ)',
     'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=1200&auto=format&fit=crop',

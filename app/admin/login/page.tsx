@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
           <h1 className="mt-6 text-2xl font-bold text-ink">Admin Dashboard</h1>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-soft">
             <Sparkles className="h-3.5 w-3.5 text-brand-purple" />
-            Dechasawatgroup Content Management
+            SkyNine Admin
           </p>
         </div>
 

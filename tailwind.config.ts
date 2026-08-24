@@ -20,14 +20,14 @@ const config: Config = {
         },
         brand: {
           blue: {
-            DEFAULT: "#3B6EF6",
-            light: "#6C93FF",
-            dark: "#2451D6",
+            DEFAULT: "#0EA5E9",
+            light: "#38BDF8",
+            dark: "#0284C7",
           },
           purple: {
-            DEFAULT: "#A78BFA",
-            light: "#C7B8FB",
-            dark: "#8B6DF0",
+            DEFAULT: "#8B5CF6",
+            light: "#A78BFA",
+            dark: "#7C3AED",
           },
         },
         luxury: {
@@ -52,14 +52,14 @@ const config: Config = {
       },
       boxShadow: {
         soft: "0 4px 24px -8px rgba(30, 34, 51, 0.08)",
-        card: "0 8px 30px -12px rgba(59, 110, 246, 0.18)",
-        glow: "0 0 40px -8px rgba(167, 139, 250, 0.45)",
+        card: "0 8px 30px -12px rgba(14, 165, 233, 0.18)",
+        glow: "0 0 40px -8px rgba(139, 92, 246, 0.45)",
         gold: "0 12px 40px -12px rgba(201, 166, 107, 0.45)",
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #3B6EF6 0%, #A78BFA 100%)",
+        "brand-gradient": "linear-gradient(135deg, #0EA5E9 0%, #8B5CF6 100%)",
         "brand-gradient-soft":
-          "linear-gradient(135deg, rgba(59,110,246,0.10) 0%, rgba(167,139,250,0.10) 100%)",
+          "linear-gradient(135deg, rgba(14,165,233,0.10) 0%, rgba(139,92,246,0.10) 100%)",
         "luxury-gradient": "linear-gradient(160deg, #1B1E27 0%, #0A0E1A 100%)",
         "gold-gradient": "linear-gradient(135deg, #E7D3A3 0%, #C9A66B 55%, #A9822E 100%)",
       },

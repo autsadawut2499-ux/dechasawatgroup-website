@@ -12,18 +12,18 @@
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com").replace(/\/$/, "");
 
-export const SITE_NAME = "DechasawatGroup";
-export const SITE_LEGAL_NAME = "บริษัท เดชะสวัสดิ์ กรุ๊ป จำกัด (DECHASAWAT GROUP CO., LTD.)";
-export const SITE_ALTERNATE_NAME = "Dechasawat Group";
+export const SITE_NAME = "SkyNine";
+export const SITE_LEGAL_NAME = "บริษัท เดชะสวัสดิ์ กรุ๊ป จำกัด (Dechasawat Group Co., Ltd.)";
+export const SITE_ALTERNATE_NAME = "SkyNine";
 
 export const SITE_TITLE_DEFAULT =
-  "รับทำเว็บไซต์ ขอนแก่น | เว็บไซต์สำเร็จรูปและระบบซอฟต์แวร์ - DechasawatGroup";
+  "รับทำเว็บไซต์ ขอนแก่น | เว็บไซต์สำเร็จรูปและระบบซอฟต์แวร์ - SkyNine";
 export const SITE_TITLE_TEMPLATE = `%s | ${SITE_NAME}`;
 
 export const SITE_DESCRIPTION_DEFAULT =
   "บริการรับทำเว็บไซต์ ขอนแก่น เว็บไซต์สำเร็จรูป ระบบ E-commerce และเว็บแอปพลิเคชัน โดย บริษัท เดชะสวัสดิ์ กรุ๊ป จำกัด ปรึกษาและออกแบบเบื้องต้นฟรี";
 
-export const SITE_OG_TITLE = "DECHASAWATGROUP | Website Creation and Digital Platform Development";
+export const SITE_OG_TITLE = "SKYNINE | Website Creation and Digital Platform Development";
 export const SITE_OG_DESCRIPTION =
   "ผู้เชี่ยวชาญด้านการรับสร้างเว็บไซต์และพัฒนาแพลตฟอร์ม ครบจบในที่เดียว";
 
@@ -31,7 +31,7 @@ export const SITE_OG_DESCRIPTION =
 export const SITE_OG_IMAGE_PATH = "/og-image.jpg";
 export const SITE_OG_IMAGE_URL = `${SITE_URL}${SITE_OG_IMAGE_PATH}`;
 export const SITE_OG_IMAGE_ALT =
-  "DECHASAWATGROUP | Website Creation and Digital Platform Development";
+  "SKYNINE | Website Creation and Digital Platform Development";
 
 export const SITE_OG_IMAGE = {
   url: SITE_OG_IMAGE_URL,
@@ -112,7 +112,7 @@ export const SITE_KEYWORDS = [
   "รับทำเว็บไซต์ ขอนแก่น",
   "เว็บไซต์สำเร็จรูป ขอนแก่น",
   "ทำเว็บ E-commerce ขอนแก่น",
-  "DechasawatGroup",
+  "SkyNine",
   "รับทำเว็บแอปพลิเคชัน ขอนแก่น",
   "พัฒนาระบบซอฟต์แวร์ ขอนแก่น",
   "Web Development Khon Kaen",

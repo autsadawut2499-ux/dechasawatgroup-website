@@ -2,8 +2,8 @@ import type { SiteContent } from "./types";
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   navbar: {
-    logoText: "Dechasawat",
-    logoSubText: "Group",
+    logoText: "Sky",
+    logoSubText: "Nine",
     logoImageUrl: "",
     links: [
       { id: "nav_home", label: "หน้าแรก", href: "/" },
@@ -24,7 +24,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     enabled: true,
     eyebrow: "Digital Platform & Web Development Studio",
     title: "สร้างแพลตฟอร์มและเว็บไซต์ ที่ขับเคลื่อนธุรกิจของคุณให้ไปได้ไกลกว่าเดิม",
-    subtitle: "Dechasawatgroup พาร์ทเนอร์ด้านดิจิทัลของธุรกิจยุคใหม่",
+    subtitle: "SkyNine พาร์ทเนอร์ด้านดิจิทัลของธุรกิจยุคใหม่",
     description:
       "เราออกแบบและพัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูปคุณภาพสูง ด้วยดีไซน์ที่ทันสมัย ใช้งานง่าย และรองรับการเติบโตของธุรกิจในทุกขนาด",
     primaryCta: "ปรึกษาโปรเจกต์ฟรี",
@@ -228,8 +228,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   footer: {
     description:
-      "Dechasawatgroup พัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูป ที่ช่วยให้ธุรกิจของคุณเติบโตในโลกดิจิทัล",
-    copyright: `© ${new Date().getFullYear()} Dechasawatgroup. All rights reserved.`,
+      "SkyNine พัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูป ที่ช่วยให้ธุรกิจของคุณเติบโตในโลกดิจิทัล",
+    copyright: `© ${new Date().getFullYear()} Dechasawat Group. Powered by SkyNine.`,
   },
   floatingContact: {
     enabled: true,

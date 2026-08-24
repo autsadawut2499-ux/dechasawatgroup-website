@@ -1,4 +1,4 @@
--- Dechasawatgroup — Service items, site settings & contact messages
+-- SkyNine — Service items, site settings & contact messages
 -- Run this once in your Supabase project's SQL Editor (after the portfolio
 -- items migration has already been applied):
 -- https://supabase.com/dashboard/project/_/sql/new
@@ -132,8 +132,8 @@ insert into public.site_settings (id, content)
 select 1, $$
 {
   "navbar": {
-    "logoText": "Dechasawat",
-    "logoSubText": "Group",
+    "logoText": "Sky",
+    "logoSubText": "Nine",
     "logoImageUrl": "",
     "links": [
       { "id": "nav_home", "label": "หน้าแรก", "href": "#home" },
@@ -147,7 +147,7 @@ select 1, $$
     "enabled": true,
     "eyebrow": "Digital Platform & Web Development Studio",
     "title": "สร้างแพลตฟอร์มและเว็บไซต์ ที่ขับเคลื่อนธุรกิจของคุณให้ไปได้ไกลกว่าเดิม",
-    "subtitle": "Dechasawatgroup พาร์ทเนอร์ด้านดิจิทัลของธุรกิจยุคใหม่",
+    "subtitle": "SkyNine พาร์ทเนอร์ด้านดิจิทัลของธุรกิจยุคใหม่",
     "description": "เราออกแบบและพัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูปคุณภาพสูง ด้วยดีไซน์ที่ทันสมัย ใช้งานง่าย และรองรับการเติบโตของธุรกิจในทุกขนาด",
     "primaryCta": "ปรึกษาโปรเจกต์ฟรี",
     "secondaryCta": "ดูผลงานของเรา",
@@ -180,8 +180,8 @@ select 1, $$
     "address": "123 อาคารเดชะสวัสดิ์ ถนนสุขุมวิท กรุงเทพมหานคร 10110"
   },
   "footer": {
-    "description": "Dechasawatgroup พัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูป ที่ช่วยให้ธุรกิจของคุณเติบโตในโลกดิจิทัล",
-    "copyright": "© 2026 Dechasawatgroup. All rights reserved."
+    "description": "SkyNine พัฒนาแพลตฟอร์มออนไลน์ เว็บไซต์ Custom และเว็บไซต์สำเร็จรูป ที่ช่วยให้ธุรกิจของคุณเติบโตในโลกดิจิทัล",
+    "copyright": "© 2026 Dechasawat Group. Powered by SkyNine."
   }
 }
 $$::jsonb

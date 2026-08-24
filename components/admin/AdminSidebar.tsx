@@ -38,7 +38,7 @@ export function AdminSidebar() {
           <Sparkles className="h-5 w-5" />
         </span>
         <div>
-          <div className="text-sm font-bold text-ink">Dechasawat Admin</div>
+          <div className="text-sm font-bold text-ink">SkyNine Admin</div>
           <div className="text-xs text-ink-faint">Content Management</div>
         </div>
       </div>

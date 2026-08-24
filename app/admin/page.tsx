@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold text-ink">ภาพรวมระบบ</h1>
         <p className="text-sm text-ink-soft">
-          จัดการเนื้อหาเว็บไซต์ Dechasawatgroup แบบเรียลไทม์จากที่นี่
+          จัดการเนื้อหาเว็บไซต์ SkyNine แบบเรียลไทม์จากที่นี่
         </p>
       </div>
 

@@ -70,8 +70,12 @@ export function Hero() {
             className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
             สร้างเว็บไซต์
+            {" "}กับ
             <span className="bg-gradient-to-r from-brand-blue-light to-brand-purple-light bg-clip-text text-transparent">
-              {" "}กับ AI
+              Sky
+            </span>
+            <span className="bg-gradient-to-r from-brand-blue-light to-brand-purple-light bg-clip-text text-transparent">
+              Nine
             </span>
             {" "}ด้วยตัวคุณเอง
           </motion.h1>
