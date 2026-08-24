@@ -30,4 +30,14 @@ begin;
   drop publication if exists supabase_realtime;
   create publication supabase_realtime;
 commit;
-alter publication supabase_realtime add table public.generated_sites;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'generated_sites'
+  ) then
+    alter publication supabase_realtime add table public.generated_sites;
+  end if;
+end$do$;

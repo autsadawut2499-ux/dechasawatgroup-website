@@ -63,7 +63,17 @@ to anon, authenticated
 using (true);
 
 -- Enable realtime change notifications for this table
-alter publication supabase_realtime add table public.portfolio_items;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'portfolio_items'
+  ) then
+    alter publication supabase_realtime add table public.portfolio_items;
+  end if;
+end$do$;
 
 -- Seed with the existing demo portfolio items (safe to run once)
 insert into public.portfolio_items (title, category, description, image_url, link, sort_order)

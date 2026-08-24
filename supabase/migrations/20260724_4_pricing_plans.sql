@@ -78,7 +78,17 @@ on public.pricing_plans for delete
 to anon, authenticated
 using (true);
 
-alter publication supabase_realtime add table public.pricing_plans;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'pricing_plans'
+  ) then
+    alter publication supabase_realtime add table public.pricing_plans;
+  end if;
+end$do$;
 
 insert into public.pricing_plans
   (name, badge, audience, price, currency, price_note, cta_label, highlighted, features, sort_order)

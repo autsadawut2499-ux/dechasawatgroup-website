@@ -85,7 +85,17 @@ using (true);
 
 do $$
 begin
-  alter publication supabase_realtime add table public.store_products;
+  do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'store_products'
+  ) then
+    alter publication supabase_realtime add table public.store_products;
+  end if;
+end$do$;
 exception
   when duplicate_object then null;
 end $$;

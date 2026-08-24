@@ -68,7 +68,17 @@ on public.service_items for delete
 to anon, authenticated
 using (true);
 
-alter publication supabase_realtime add table public.service_items;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'service_items'
+  ) then
+    alter publication supabase_realtime add table public.service_items;
+  end if;
+end$do$;
 
 insert into public.service_items (icon, title, description, sort_order)
 select * from (values
@@ -126,7 +136,17 @@ to anon, authenticated
 using (true)
 with check (true);
 
-alter publication supabase_realtime add table public.site_settings;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'site_settings'
+  ) then
+    alter publication supabase_realtime add table public.site_settings;
+  end if;
+end$do$;
 
 insert into public.site_settings (id, content)
 select 1, $$
@@ -228,4 +248,14 @@ on public.contact_messages for delete
 to anon, authenticated
 using (true);
 
-alter publication supabase_realtime add table public.contact_messages;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'contact_messages'
+  ) then
+    alter publication supabase_realtime add table public.contact_messages;
+  end if;
+end$do$;

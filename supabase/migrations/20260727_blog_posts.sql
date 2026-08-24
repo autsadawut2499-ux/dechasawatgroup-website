@@ -79,7 +79,17 @@ on public.blog_posts for delete
 to anon, authenticated
 using (true);
 
-alter publication supabase_realtime add table public.blog_posts;
+do $do$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'blog_posts'
+  ) then
+    alter publication supabase_realtime add table public.blog_posts;
+  end if;
+end$do$;
 
 -- Seed one welcome post so the list/detail pages have something to show
 -- immediately after running this migration (safe to run once).
