@@ -33,7 +33,7 @@ export default function PreviewPage() {
   const [viewport, setViewport] = useState<ViewportKey>("desktop");
 
   const current = viewports[viewport];
-  const src = `/site/${slug}`;
+  const src = `/site/${slug}?preview=1`;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0A0E1A]">

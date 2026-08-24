@@ -145,6 +145,7 @@ export async function POST(request: NextRequest) {
       url: siteUrl,
       custom_url: customPathUrl,
       preview_url: previewUrl,
+      status: "draft",
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาดไม่ทราบสาเหตุ";

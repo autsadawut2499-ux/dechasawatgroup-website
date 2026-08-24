@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeneratedSite } from "@/lib/generatedSitesApi";
 
+const ROOT_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: { slug: string } }
 ) {
   const { slug } = params;
-  const html = await getGeneratedSite(slug);
+  const preview = _request.nextUrl.searchParams.get("preview") === "1";
+  const html = await getGeneratedSite(slug, preview);
 
   if (!html) {
-    return new NextResponse("ไม่พบเว็บไซต์ที่ร้องขอ", { status: 404 });
+    if (preview) {
+      return new NextResponse("ไม่พบเว็บไซต์ที่ร้องขอ", { status: 404 });
+    }
+
+    // Redirect visitors to the paywall / editor for unpaid or missing sites
+    const redirectUrl = `${ROOT_URL}/editor?slug=${encodeURIComponent(slug)}&paywall=1`;
+    return NextResponse.redirect(redirectUrl, { status: 302 });
   }
 
   return new NextResponse(html, {
