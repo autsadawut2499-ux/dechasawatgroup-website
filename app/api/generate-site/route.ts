@@ -137,12 +137,14 @@ export async function POST(request: NextRequest) {
 
     const rootHost = getRootHost();
     const siteUrl = `https://${subdomain}.${rootHost}`;
-    const pathUrl = `/site/${subdomain}`;
+    const customPathUrl = `https://${rootHost}/${subdomain}`;
+    const previewUrl = `/${subdomain}`;
 
     return NextResponse.json({
       subdomain,
       url: siteUrl,
-      preview_url: pathUrl,
+      custom_url: customPathUrl,
+      preview_url: previewUrl,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาดไม่ทราบสาเหตุ";

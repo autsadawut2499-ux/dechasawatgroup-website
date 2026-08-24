@@ -12,8 +12,8 @@ async function ensureDir() {
   }
 }
 
-function filePath(subdomain: string) {
-  return path.join(SITES_DIR, `${subdomain}.html`);
+function filePath(slug: string) {
+  return path.join(SITES_DIR, `${slug}.html`);
 }
 
 export interface SiteMetadata {
@@ -26,12 +26,16 @@ export interface SiteMetadata {
 export async function saveGeneratedSite(
   subdomain: string,
   html: string,
-  metadata?: SiteMetadata
+  metadata?: SiteMetadata,
+  customSlug?: string
 ) {
+  const slug = customSlug?.trim() || subdomain;
+
   if (supabase) {
     const { error } = await supabase.from("generated_sites").upsert(
       {
         subdomain,
+        custom_slug: slug,
         html,
         business_name: metadata?.business_name ?? "",
         business_type: metadata?.business_type ?? "",
@@ -47,14 +51,17 @@ export async function saveGeneratedSite(
 
   await ensureDir();
   await fs.writeFile(filePath(subdomain), html, "utf-8");
+  if (slug !== subdomain) {
+    await fs.writeFile(filePath(slug), html, "utf-8");
+  }
 }
 
-export async function getGeneratedSite(subdomain: string): Promise<string | null> {
+export async function getGeneratedSite(slug: string): Promise<string | null> {
   if (supabase) {
     const { data, error } = await supabase
       .from("generated_sites")
       .select("html")
-      .eq("subdomain", subdomain)
+      .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
       .single();
 
     if (error || !data) return null;
@@ -62,7 +69,8 @@ export async function getGeneratedSite(subdomain: string): Promise<string | null
   }
 
   try {
-    return await fs.readFile(filePath(subdomain), "utf-8");
+    const primary = await fs.readFile(filePath(slug), "utf-8");
+    return primary;
   } catch {
     return null;
   }

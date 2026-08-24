@@ -16,7 +16,7 @@ export default function EditorPage() {
     slug: "",
   });
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ subdomain: string; url: string; preview_url: string } | null>(null);
+  const [result, setResult] = useState<{ subdomain: string; url: string; custom_url: string; preview_url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (key: string, value: string) => {
@@ -119,7 +119,7 @@ export default function EditorPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-white/90">
-                  ชื่อ Subdomain ที่ต้องการ (ไม่บังคับ)
+                  ชื่อ Custom Slug / Subdomain (ไม่บังคับ)
                 </label>
                 <input
                   value={form.slug}
@@ -161,16 +161,29 @@ export default function EditorPage() {
                   <CheckCircle2 className="h-5 w-5" />
                   <span className="font-semibold">สร้างเว็บไซต์สำเร็จ</span>
                 </div>
-                <p className="mt-2 text-sm text-white/70">URL เว็บไซต์ของคุณ:</p>
+
+                <p className="mt-2 text-sm text-white/70">Subdomain URL:</p>
                 <a
                   href={result.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-2 break-all text-brand-blue-light hover:underline"
+                  className="inline-flex items-center gap-2 break-all text-brand-blue-light hover:underline"
                 >
                   <Globe className="h-4 w-4" />
                   {result.url}
                 </a>
+
+                <p className="mt-3 text-sm text-white/70">Custom Path URL:</p>
+                <a
+                  href={result.custom_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 break-all text-brand-blue-light hover:underline"
+                >
+                  <Globe className="h-4 w-4" />
+                  {result.custom_url}
+                </a>
+
                 <p className="mt-3 text-xs text-white/50">
                   ทดสอบผ่าน path: {" "}
                   <a href={result.preview_url} className="text-brand-blue-light hover:underline">
