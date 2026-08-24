@@ -18,5 +18,6 @@ begin
 end$$;
 
 -- Allow public to update their own site record after payment
-create policy if not exists "Allow public update generated sites" on public.generated_sites
+drop policy if exists "Allow public update generated sites" on public.generated_sites;
+ create policy "Allow public update generated sites" on public.generated_sites
   for update using (true) with check (true);

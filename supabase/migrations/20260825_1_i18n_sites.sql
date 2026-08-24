@@ -1,4 +1,4 @@
--- SkyNine — Multi-language support for AI-generated customer websites.
+-- SkyNine â€” Multi-language support for AI-generated customer websites.
 -- Run once in the Supabase SQL Editor after the service is back online.
 
 -- Locales table stores translated versions of each generated site.
@@ -24,14 +24,18 @@ create index if not exists idx_generated_site_locales_lookup
 -- RLS: public can read/insert/update their own locale versions (same anonymous model as generated_sites)
 alter table public.generated_site_locales enable row level security;
 
-create policy if not exists "Allow public read generated site locales" on public.generated_site_locales
+drop policy if exists "Allow public read generated site locales" on public.generated_site_locales;
+ create policy "Allow public read generated site locales" on public.generated_site_locales
   for select using (true);
 
-create policy if not exists "Allow public insert generated site locales" on public.generated_site_locales
+drop policy if exists "Allow public insert generated site locales" on public.generated_site_locales;
+ create policy "Allow public insert generated site locales" on public.generated_site_locales
   for insert with check (true);
 
-create policy if not exists "Allow public update generated site locales" on public.generated_site_locales
+drop policy if exists "Allow public update generated site locales" on public.generated_site_locales;
+ create policy "Allow public update generated site locales" on public.generated_site_locales
   for update using (true) with check (true);
 
-create policy if not exists "Allow public delete generated site locales" on public.generated_site_locales
+drop policy if exists "Allow public delete generated site locales" on public.generated_site_locales;
+ create policy "Allow public delete generated site locales" on public.generated_site_locales
   for delete using (true);

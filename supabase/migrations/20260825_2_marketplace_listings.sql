@@ -1,4 +1,4 @@
--- SkyNine — Sync AI-generated customer websites to the Digital Marketplace.
+-- SkyNine â€” Sync AI-generated customer websites to the Digital Marketplace.
 -- Run once in the Supabase SQL Editor after the service is back online.
 
 -- Marketplace listings bridge generated_sites and store_products.
@@ -23,16 +23,20 @@ create index if not exists idx_marketplace_listings_product on public.marketplac
 create index if not exists idx_marketplace_listings_status on public.marketplace_listings (status);
 
 -- RLS: public can read published listings; inserts/updates mirror generated_sites model
-create policy if not exists "Allow public read marketplace listings" on public.marketplace_listings
+drop policy if exists "Allow public read marketplace listings" on public.marketplace_listings;
+ create policy "Allow public read marketplace listings" on public.marketplace_listings
   for select using (true);
 
-create policy if not exists "Allow public insert marketplace listings" on public.marketplace_listings
+drop policy if exists "Allow public insert marketplace listings" on public.marketplace_listings;
+ create policy "Allow public insert marketplace listings" on public.marketplace_listings
   for insert with check (true);
 
-create policy if not exists "Allow public update marketplace listings" on public.marketplace_listings
+drop policy if exists "Allow public update marketplace listings" on public.marketplace_listings;
+ create policy "Allow public update marketplace listings" on public.marketplace_listings
   for update using (true) with check (true);
 
-create policy if not exists "Allow public delete marketplace listings" on public.marketplace_listings
+drop policy if exists "Allow public delete marketplace listings" on public.marketplace_listings;
+ create policy "Allow public delete marketplace listings" on public.marketplace_listings
   for delete using (true);
 
 -- Auto-update `updated_at` on marketplace listings
