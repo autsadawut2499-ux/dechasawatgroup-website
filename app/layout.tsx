@@ -11,6 +11,8 @@ import {
   SITE_KEYWORDS,
   buildSocialMetadata,
 } from "@/lib/seo";
+import { I18nProvider } from "@/lib/i18n/useI18n";
+import { detectLocale } from "@/lib/i18n/detect";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -56,8 +58,10 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = detectLocale();
+
   return (
-    <html lang="th" className={`${inter.variable} ${notoSansThai.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${notoSansThai.variable}`}>
       <head>
         {/* Speed up image loads from Supabase Storage (portfolio/service/logo assets). */}
         {supabaseUrl && (
@@ -68,10 +72,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       </head>
       <body className="font-sans">
-        <StoreHydration />
-        {children}
-        {/* Loads gtag.js site-wide and sends page_view on App Router navigations. */}
-        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+        <I18nProvider initialLocale={locale}>
+          <StoreHydration />
+          {children}
+          {/* Loads gtag.js site-wide and sends page_view on App Router navigations. */}
+          <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+        </I18nProvider>
       </body>
     </html>
   );

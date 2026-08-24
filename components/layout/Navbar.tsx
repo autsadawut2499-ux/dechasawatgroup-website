@@ -6,6 +6,7 @@ import { Cloud, Menu, X } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { cn, isExternalNavHref, resolveNavHref } from "@/lib/utils";
 
 interface NavbarProps {
@@ -105,7 +106,12 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
           })}
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-4 lg:flex">
+          <LanguageSwitcher
+            className={cn(
+              dark ? "text-white/80" : scrolled ? "text-ink" : "text-white"
+            )}
+          />
           <Button size="sm" onClick={() => { window.location.href = "/#contact"; }}>
             {navbar.ctaLabel}
           </Button>
@@ -166,6 +172,12 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
                   </a>
                 );
               })}
+              <LanguageSwitcher
+                className={cn(
+                  "mt-2 w-fit",
+                  dark ? "text-white/80" : "text-ink"
+                )}
+              />
               <Button
                 size="sm"
                 className="mt-2 w-full"

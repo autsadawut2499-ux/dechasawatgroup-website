@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
 import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
+import { isSupportedLocale } from "@/lib/i18n";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash-latest";
@@ -99,11 +100,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const locale = isSupportedLocale(default_locale) ? default_locale : "th";
+
     const prompt = buildGenerateSitePrompt({
       business_name,
       business_type,
       color_theme,
       user_custom_notes,
+      locale,
     });
 
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
@@ -146,7 +150,7 @@ export async function POST(request: NextRequest) {
       customer_email,
       customer_name,
       customer_phone,
-      default_locale: default_locale === "en" ? "en" : "th",
+      default_locale: locale,
     });
 
     const rootHost = getRootHost();

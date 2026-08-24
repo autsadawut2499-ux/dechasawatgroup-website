@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeneratedSite } from "@/lib/generatedSitesApi";
-import { determineLocale } from "@/lib/i18n";
+import { determineLocale, SUPPORTED_LOCALES } from "@/lib/i18n";
 
 const ROOT_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
+
+function buildHrefs(slug: string) {
+  return SUPPORTED_LOCALES.map(
+    (loc) => `<${ROOT_URL}/site/${slug}?lang=${loc}>; rel="alternate"; hreflang="${loc}"`
+  ).join(", ");
+}
 
 export async function GET(
   request: NextRequest,
@@ -29,6 +35,8 @@ export async function GET(
       "Content-Type": "text/html; charset=utf-8",
       "Content-Language": locale,
       "Cache-Control": "public, max-age=0, must-revalidate",
+      "Vary": "Accept-Language",
+      "Link": buildHrefs(slug),
     },
   });
 }

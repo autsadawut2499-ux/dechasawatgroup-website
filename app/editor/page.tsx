@@ -15,6 +15,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 type ViewMode = "form" | "paywall" | "success";
 
@@ -53,12 +54,15 @@ const plans = [
 ];
 
 export default function EditorPage() {
+  const { t, locale } = useI18n();
+
   const [form, setForm] = useState({
     business_name: "",
     business_type: "",
     color_theme: "",
     user_custom_notes: "",
     slug: "",
+    default_locale: locale,
   });
   const [mode, setMode] = useState<ViewMode>("form");
   const [slug, setSlug] = useState<string>("");
@@ -261,14 +265,26 @@ export default function EditorPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/90">ข้อความเพิ่มเติม (ไม่บังคับ)</label>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.customNotesLabel")}</label>
             <textarea
               value={form.user_custom_notes}
               onChange={(e) => handleChange("user_custom_notes", e.target.value)}
-              placeholder="รายละเอียดเพิ่มเติมที่อยากให้ AI นำไปใช้..."
+              placeholder={t("editor.customNotesPlaceholder")}
               rows={3}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.languageLabel")}</label>
+            <select
+              value={form.default_locale}
+              onChange={(e) => handleChange("default_locale", e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
+            >
+              <option value="th" className="bg-luxury-navy">ไทย</option>
+              <option value="en" className="bg-luxury-navy">English</option>
+            </select>
           </div>
 
           <div>
