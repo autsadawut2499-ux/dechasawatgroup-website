@@ -1,0 +1,98 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
+import { saveGeneratedSite } from "@/lib/generatedSitesApi";
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash-latest";
+
+function createSlug(input: string, preferred?: string) {
+  const base = (preferred || input || "site")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  const suffix = crypto.randomBytes(3).toString("hex");
+  return base ? `${base}-${suffix}` : suffix;
+}
+
+function extractHtmlFromMarkdown(raw: string) {
+  const htmlMatch = raw.match(/```html\s?([\s\S]*?)```/);
+  if (htmlMatch?.[1]) return htmlMatch[1].trim();
+  const codeMatch = raw.match(/```\s?([\s\S]*?)```/);
+  if (codeMatch?.[1]) return codeMatch[1].trim();
+  return raw.trim();
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { business_name, business_type, color_theme, user_custom_notes, slug } = body;
+
+    if (!business_name || !business_type || !color_theme) {
+      return NextResponse.json(
+        { error: "กรุณากรอกชื่อแบรนด์ ประเภทธุรกิจ และโทนสี" },
+        { status: 400 }
+      );
+    }
+
+    if (!GEMINI_API_KEY) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY ยังไม่ได้ตั้งค่า กรุณาเพิ่มใน .env.local / Vercel ก่อนใช้งาน" },
+        { status: 503 }
+      );
+    }
+
+    const prompt = buildGenerateSitePrompt({
+      business_name,
+      business_type,
+      color_theme,
+      user_custom_notes,
+    });
+
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+    const apiRes = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.75, maxOutputTokens: 8192 },
+      }),
+    });
+
+    if (!apiRes.ok) {
+      const err = await apiRes.text();
+      return NextResponse.json(
+        { error: "Gemini API ตอบกลับผิดพลาด", detail: err },
+        { status: 502 }
+      );
+    }
+
+    const data = await apiRes.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+
+    if (!rawText) {
+      return NextResponse.json(
+        { error: "AI ส่งคืนเนื้อหาเปล่า กรุณาลองใหม่อีกครั้ง" },
+        { status: 502 }
+      );
+    }
+
+    const html = extractHtmlFromMarkdown(rawText);
+    const siteSlug = createSlug(business_name, slug);
+
+    await saveGeneratedSite(siteSlug, html);
+
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
+    return NextResponse.json({
+      slug: siteSlug,
+      url: `${baseUrl}/site/${siteSlug}`,
+      preview_url: `/site/${siteSlug}`,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาดไม่ทราบสาเหตุ";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

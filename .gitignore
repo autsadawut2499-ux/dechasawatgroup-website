@@ -31,6 +31,9 @@ yarn-error.log*
 !/private/store-downloads/.gitkeep
 !/private/store-downloads/README.md
 
+# AI-generated customer sites (stored at runtime; only keep the .gitkeep)
+/private/generated-sites/*.html
+
 # vercel
 .vercel
 
