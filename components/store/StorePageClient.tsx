@@ -59,8 +59,8 @@ export function StorePageClient() {
               คลังสินค้าดิจิตอล
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/60 sm:text-lg">
-              ศูนย์รวม Web Apps, Plugins, Tools และ PWA พร้อมใช้งาน — ค้นหา เลือกซื้อ
-              แล้วเข้าถึงจากคลังสินค้าของคุณได้ทันทีหลังชำระเงิน
+              ศูนย์รวม เว็บไซต์สำเร็จรูป Web Apps, Plugins, Tools และ PWA พร้อมใช้งาน — ค้นหา
+              เลือกซื้อ แล้วเข้าถึงจากคลังสินค้าของคุณได้ทันที
             </p>
           </header>
 

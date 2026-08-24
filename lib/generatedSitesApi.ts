@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { supabase } from "@/lib/supabaseClient";
+import { publishSiteToMarketplace, updateMarketplaceListing } from "@/lib/marketplaceApi";
 
 const SITES_DIR = path.join(process.cwd(), "private", "generated-sites");
 
@@ -51,12 +52,20 @@ export async function saveGeneratedSite(
   const slug = customSlug?.trim() || subdomain;
 
   if (supabase) {
+    const { data: existing } = await supabase
+      .from("generated_sites")
+      .select("status")
+      .or(`subdomain.eq.${subdomain},custom_slug.eq.${slug}`)
+      .single();
+
+    const keepPublished = existing?.status === "published";
+
     const { error } = await supabase.from("generated_sites").upsert(
       {
         subdomain,
         custom_slug: slug,
         html,
-        status: "draft",
+        status: keepPublished ? "published" : "draft",
         business_name: metadata?.business_name ?? "",
         business_type: metadata?.business_type ?? "",
         color_theme: metadata?.color_theme ?? "",
@@ -70,6 +79,12 @@ export async function saveGeneratedSite(
     );
 
     if (error) throw new Error(error.message);
+
+    if (keepPublished) {
+      // Keep the Digital Marketplace listing in sync when content/branding is updated
+      await updateMarketplaceListing(subdomain).catch(() => null);
+    }
+
     return;
   }
 
@@ -202,6 +217,10 @@ export async function publishSite(
       .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
 
     if (error) throw new Error(error.message);
+
+    // Auto-list the published 5-page site in the Digital Marketplace as a free showroom item
+    await publishSiteToMarketplace(slug, { price: 0 }).catch(() => null);
+
     return;
   }
 

@@ -2,6 +2,7 @@
 
 export const STORE_CATEGORIES = [
   { id: "all", label: "ทั้งหมด" },
+  { id: "website", label: "เว็บไซต์" },
   { id: "web_app", label: "Web Apps" },
   { id: "plugin", label: "Plugins" },
   { id: "tool", label: "Tools" },
@@ -12,6 +13,7 @@ export type StoreCategoryId = (typeof STORE_CATEGORIES)[number]["id"];
 export type StoreProductCategory = Exclude<StoreCategoryId, "all">;
 
 export const STORE_PRODUCT_CATEGORIES: { id: StoreProductCategory; label: string }[] = [
+  { id: "website", label: "Website" },
   { id: "web_app", label: "Web App" },
   { id: "plugin", label: "Plugin" },
   { id: "tool", label: "Tool" },
