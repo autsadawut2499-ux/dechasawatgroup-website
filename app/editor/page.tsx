@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Globe, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Globe, Loader2, Monitor, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
@@ -190,6 +190,14 @@ export default function EditorPage() {
                     {result.preview_url}
                   </a>
                 </p>
+
+                <a
+                  href={`/preview/${result.subdomain}`}
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-gradient px-4 py-2 text-sm font-semibold text-white shadow-card transition-all duration-300 hover:shadow-glow"
+                >
+                  <Monitor className="h-4 w-4" />
+                  ดู Preview แบบ Responsive
+                </a>
               </div>
             )}
           </form>
