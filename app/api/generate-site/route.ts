@@ -1,20 +1,65 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
-import { saveGeneratedSite } from "@/lib/generatedSitesApi";
+import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash-latest";
 
-function createSlug(input: string, preferred?: string) {
-  const base = (preferred || input || "site")
+const RESERVED_SUBDOMAINS = new Set([
+  "www",
+  "api",
+  "admin",
+  "editor",
+  "site",
+  "store",
+  "blog",
+  "legal",
+  "templates",
+  "mail",
+  "ftp",
+  "cdn",
+  "app",
+]);
+
+function cleanSubdomain(input: string) {
+  return input
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, "-")
+    .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
-  const suffix = crypto.randomBytes(3).toString("hex");
-  return base ? `${base}-${suffix}` : suffix;
+}
+
+function getRootHost() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
+  try {
+    const host = new URL(siteUrl).host;
+    return host.replace(/^www\./, "");
+  } catch {
+    return "dechasawatgroup.com";
+  }
+}
+
+async function generateSubdomain(input: string, preferred?: string) {
+  let base = cleanSubdomain(preferred || input);
+  if (!base) base = crypto.randomBytes(3).toString("hex");
+
+  let subdomain = base;
+  let counter = 1;
+
+  while (RESERVED_SUBDOMAINS.has(subdomain) || !(await isSubdomainAvailable(subdomain))) {
+    const suffix = counter === 1 ? "" : `-${counter}`;
+    subdomain = `${base}${suffix}`;
+    counter += 1;
+
+    if (counter > 99) {
+      subdomain = `${base}-${crypto.randomBytes(2).toString("hex")}`;
+      break;
+    }
+  }
+
+  return subdomain;
 }
 
 function extractHtmlFromMarkdown(raw: string) {
@@ -81,15 +126,23 @@ export async function POST(request: NextRequest) {
     }
 
     const html = extractHtmlFromMarkdown(rawText);
-    const siteSlug = createSlug(business_name, slug);
+    const subdomain = await generateSubdomain(business_name, slug);
 
-    await saveGeneratedSite(siteSlug, html);
+    await saveGeneratedSite(subdomain, html, {
+      business_name,
+      business_type,
+      color_theme,
+      user_custom_notes,
+    });
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
+    const rootHost = getRootHost();
+    const siteUrl = `https://${subdomain}.${rootHost}`;
+    const pathUrl = `/site/${subdomain}`;
+
     return NextResponse.json({
-      slug: siteSlug,
-      url: `${baseUrl}/site/${siteSlug}`,
-      preview_url: `/site/${siteSlug}`,
+      subdomain,
+      url: siteUrl,
+      preview_url: pathUrl,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาดไม่ทราบสาเหตุ";

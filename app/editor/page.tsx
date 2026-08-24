@@ -16,7 +16,7 @@ export default function EditorPage() {
     slug: "",
   });
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ slug: string; url: string; preview_url: string } | null>(null);
+  const [result, setResult] = useState<{ subdomain: string; url: string; preview_url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (key: string, value: string) => {
@@ -64,7 +64,7 @@ export default function EditorPage() {
               สร้างเว็บไซต์ด้วย AI
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-white/60">
-              กรอกข้อมูลธุรกิจของคุณ ระบบจะสร้างเว็บไซต์แบบ Single-file HTML พร้อมใช้งานทันที
+              กรอกข้อมูลธุรกิจของคุณ ระบบจะสร้างเว็บไซต์แบบ Single-file HTML พร้อมใช้งานทันที พร้อม Subdomain ของคุณเอง
             </p>
           </div>
 
@@ -118,7 +118,9 @@ export default function EditorPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-white/90">ชื่อ URL ที่ต้องการ (ไม่บังคับ)</label>
+                <label className="mb-2 block text-sm font-medium text-white/90">
+                  ชื่อ Subdomain ที่ต้องการ (ไม่บังคับ)
+                </label>
                 <input
                   value={form.slug}
                   onChange={(e) => handleChange("slug", e.target.value)}
@@ -159,9 +161,9 @@ export default function EditorPage() {
                   <CheckCircle2 className="h-5 w-5" />
                   <span className="font-semibold">สร้างเว็บไซต์สำเร็จ</span>
                 </div>
-                <p className="mt-2 text-sm text-white/70">URL ของเว็บไซต์คุณ:</p>
+                <p className="mt-2 text-sm text-white/70">URL เว็บไซต์ของคุณ:</p>
                 <a
-                  href={result.preview_url}
+                  href={result.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-2 break-all text-brand-blue-light hover:underline"
@@ -169,6 +171,12 @@ export default function EditorPage() {
                   <Globe className="h-4 w-4" />
                   {result.url}
                 </a>
+                <p className="mt-3 text-xs text-white/50">
+                  ทดสอบผ่าน path: {" "}
+                  <a href={result.preview_url} className="text-brand-blue-light hover:underline">
+                    {result.preview_url}
+                  </a>
+                </p>
               </div>
             )}
           </form>
