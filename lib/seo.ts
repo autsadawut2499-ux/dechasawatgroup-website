@@ -23,7 +23,7 @@ export const SITE_TITLE_TEMPLATE = `%s | ${SITE_NAME}`;
 export const SITE_DESCRIPTION_DEFAULT =
   "บริการรับทำเว็บไซต์ ขอนแก่น เว็บไซต์สำเร็จรูป ระบบ E-commerce และเว็บแอปพลิเคชัน โดย บริษัท เดชะสวัสดิ์ กรุ๊ป จำกัด ปรึกษาและออกแบบเบื้องต้นฟรี";
 
-export const SITE_OG_TITLE = "SKYNINE | Website Creation and Digital Platform Development";
+export const SITE_OG_TITLE = "SkyNine | Website Creation and Digital Platform Development";
 export const SITE_OG_DESCRIPTION =
   "ผู้เชี่ยวชาญด้านการรับสร้างเว็บไซต์และพัฒนาแพลตฟอร์ม ครบจบในที่เดียว";
 
@@ -31,7 +31,7 @@ export const SITE_OG_DESCRIPTION =
 export const SITE_OG_IMAGE_PATH = "/og-image.jpg";
 export const SITE_OG_IMAGE_URL = `${SITE_URL}${SITE_OG_IMAGE_PATH}`;
 export const SITE_OG_IMAGE_ALT =
-  "SKYNINE | Website Creation and Digital Platform Development";
+  "SkyNine | Website Creation and Digital Platform Development";
 
 export const SITE_OG_IMAGE = {
   url: SITE_OG_IMAGE_URL,

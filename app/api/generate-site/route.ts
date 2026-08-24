@@ -73,7 +73,17 @@ function extractHtmlFromMarkdown(raw: string) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { business_name, business_type, color_theme, user_custom_notes, slug } = body;
+    const {
+      business_name,
+      business_type,
+      color_theme,
+      user_custom_notes,
+      slug,
+      customer_email,
+      customer_name,
+      customer_phone,
+      default_locale,
+    } = body;
 
     if (!business_name || !business_type || !color_theme) {
       return NextResponse.json(
@@ -133,6 +143,10 @@ export async function POST(request: NextRequest) {
       business_type,
       color_theme,
       user_custom_notes,
+      customer_email,
+      customer_name,
+      customer_phone,
+      default_locale: default_locale === "en" ? "en" : "th",
     });
 
     const rootHost = getRootHost();

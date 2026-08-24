@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeneratedSite } from "@/lib/generatedSitesApi";
+import { determineLocale } from "@/lib/i18n";
 
 const ROOT_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: { slug: string } }
 ) {
   const { slug } = params;
-  const preview = _request.nextUrl.searchParams.get("preview") === "1";
-  const html = await getGeneratedSite(slug, preview);
+  const preview = request.nextUrl.searchParams.get("preview") === "1";
+  const locale = determineLocale(request);
+  const html = await getGeneratedSite(slug, preview, locale);
 
   if (!html) {
     if (preview) {
@@ -25,6 +27,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
+      "Content-Language": locale,
       "Cache-Control": "public, max-age=0, must-revalidate",
     },
   });

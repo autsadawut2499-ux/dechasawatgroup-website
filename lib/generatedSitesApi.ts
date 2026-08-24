@@ -25,6 +25,10 @@ export interface SiteMetadata {
   business_type: string;
   color_theme: string;
   user_custom_notes?: string;
+  customer_email?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  default_locale?: "th" | "en";
 }
 
 export interface SiteRecord extends SiteMetadata {
@@ -57,6 +61,10 @@ export async function saveGeneratedSite(
         business_type: metadata?.business_type ?? "",
         color_theme: metadata?.color_theme ?? "",
         user_custom_notes: metadata?.user_custom_notes,
+        customer_email: metadata?.customer_email,
+        customer_name: metadata?.customer_name,
+        customer_phone: metadata?.customer_phone,
+        default_locale: metadata?.default_locale ?? "th",
       },
       { onConflict: "subdomain" }
     );
@@ -66,7 +74,13 @@ export async function saveGeneratedSite(
   }
 
   await ensureDir();
-  const meta = { ...metadata, subdomain, custom_slug: slug, status: "published" };
+  const meta = {
+    ...metadata,
+    subdomain,
+    custom_slug: slug,
+    status: "published",
+    default_locale: metadata?.default_locale ?? "th",
+  };
   await fs.writeFile(filePath(subdomain), html, "utf-8");
   await fs.writeFile(metaPath(subdomain), JSON.stringify(meta), "utf-8");
   if (slug !== subdomain) {
@@ -75,22 +89,37 @@ export async function saveGeneratedSite(
   }
 }
 
-export async function getGeneratedSite(slug: string, preview = false): Promise<string | null> {
+export async function getGeneratedSite(
+  slug: string,
+  preview = false,
+  locale?: "th" | "en"
+): Promise<string | null> {
   if (supabase) {
-    const query = supabase
+    const { data: site, error } = await supabase
       .from("generated_sites")
-      .select("html, status")
+      .select("id, html, status, default_locale")
       .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
       .single();
 
-    const { data, error } = await query;
-    if (error || !data) return null;
+    if (error || !site) return null;
 
-    if (!preview && data.status !== "published") {
+    if (!preview && site.status !== "published") {
       return null;
     }
 
-    return data.html;
+    const targetLocale = locale || site.default_locale || "th";
+    if (targetLocale && targetLocale !== (site.default_locale || "th")) {
+      const { data: translation } = await supabase
+        .from("generated_site_locales")
+        .select("html")
+        .eq("site_id", site.id)
+        .eq("locale", targetLocale)
+        .single();
+
+      if (translation?.html) return translation.html;
+    }
+
+    return site.html;
   }
 
   try {
@@ -105,7 +134,7 @@ export async function getSiteStatus(slug: string): Promise<SiteRecord | null> {
     const { data, error } = await supabase
       .from("generated_sites")
       .select(
-        "subdomain, custom_slug, business_name, business_type, color_theme, user_custom_notes, html, status, plan, stripe_subscription_id, paid_at"
+        "id, subdomain, custom_slug, business_name, business_type, color_theme, user_custom_notes, customer_email, customer_name, customer_phone, default_locale, html, status, plan, stripe_subscription_id, paid_at"
       )
       .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
       .single();
@@ -122,6 +151,36 @@ export async function getSiteStatus(slug: string): Promise<SiteRecord | null> {
   } catch {
     return null;
   }
+}
+
+export async function saveSiteLocale(
+  slug: string,
+  locale: "th" | "en",
+  html: string
+) {
+  if (!supabase) throw new Error("Supabase is not configured");
+
+  const { data: site } = await supabase
+    .from("generated_sites")
+    .select("id, default_locale")
+    .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
+    .single();
+
+  if (!site) throw new Error("Site not found");
+
+  const { error } = await supabase.from("generated_site_locales").upsert(
+    {
+      site_id: site.id,
+      locale,
+      html,
+      business_name: "",
+      business_type: "",
+      color_theme: "",
+    },
+    { onConflict: "site_id,locale" }
+  );
+
+  if (error) throw new Error(error.message);
 }
 
 export async function publishSite(
