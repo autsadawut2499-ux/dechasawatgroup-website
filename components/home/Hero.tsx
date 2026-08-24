@@ -15,6 +15,7 @@ import {
   Type,
 } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { Container } from "@/components/ui/Container";
 import { FloatingShapes } from "@/components/ui/FloatingShapes";
 
@@ -39,6 +40,7 @@ const phoneProducts = [
 ];
 
 export function Hero() {
+  const { t } = useI18n();
   const { hero } = useSiteStore((state) => state.content);
 
   if (!hero.enabled) return null;
@@ -60,7 +62,7 @@ export function Hero() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm"
           >
             <Sparkles className="h-4 w-4 text-brand-blue-light" />
-            AI Web Editor
+            {t("hero.badge")}
           </motion.div>
 
           <motion.h1
@@ -69,15 +71,15 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
-            สร้างเว็บไซต์
-            {" "}กับ
+            {t("hero.titleLeft")}
+            {" "}{t("hero.titleCenter")}
             <span className="bg-gradient-to-r from-brand-blue-light to-brand-purple-light bg-clip-text text-transparent">
               Sky
             </span>
             <span className="bg-gradient-to-r from-brand-blue-light to-brand-purple-light bg-clip-text text-transparent">
               Nine
             </span>
-            {" "}ด้วยตัวคุณเอง
+            {" "}{t("hero.titleRight")}
           </motion.h1>
 
           <motion.p
@@ -86,7 +88,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70"
           >
-            ปลดล็อกศักยภาพธุรกิจของคุณด้วยเครื่องมือสร้างเว็บไซต์ที่ใช้งานง่ายและเป็นมืออาชีพ
+            {t("hero.subtitle")}
           </motion.p>
 
           <motion.div
@@ -102,7 +104,7 @@ export function Hero() {
               transition={{ type: "spring", stiffness: 400, damping: 18 }}
               className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-gradient px-8 py-4 text-base font-semibold text-white shadow-[0_0_45px_-8px_rgba(59,110,246,0.55)] transition-all duration-300 hover:shadow-[0_0_70px_-4px_rgba(108,147,255,0.75)]"
             >
-              <span className="relative z-10">เริ่มสร้างเว็บไซต์ของคุณ</span>
+              <span className="relative z-10">{t("hero.ctaPrimary")}</span>
               <ArrowRight className="relative z-10 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
               <span className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-r from-brand-blue to-brand-purple opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100" />
               <span className="absolute -inset-[100%] -z-10 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-500 group-hover:translate-x-[100%] group-hover:opacity-100" />

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, LayoutGrid, Search, Sparkles } from "lucide-react";
+import { useI18n } from "@/lib/i18n/useI18n";
 import { StoreShell } from "@/components/store/StoreShell";
 import { Container } from "@/components/ui/Container";
 import { usePublishedStoreProducts } from "@/hooks/useStoreProducts";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/storeTypes";
 
 export function StorePageClient() {
+  const { t } = useI18n();
   const { products: allProducts, loading } = usePublishedStoreProducts();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<StoreCategoryId>("all");
@@ -56,11 +58,10 @@ export function StorePageClient() {
               Digital Store
             </span>
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              คลังสินค้าดิจิตอล
+              {t("store.title")}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/60 sm:text-lg">
-              ศูนย์รวม เว็บไซต์สำเร็จรูป Web Apps, Plugins, Tools และ PWA พร้อมใช้งาน — ค้นหา
-              เลือกซื้อ แล้วเข้าถึงจากคลังสินค้าของคุณได้ทันที
+              {t("store.description")}
             </p>
           </header>
 
@@ -71,7 +72,7 @@ export function StorePageClient() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="ค้นหาชื่อสินค้า แท็ก ผู้สร้าง หรือคำอธิบาย..."
+                placeholder={t("store.searchPlaceholder")}
                 className="w-full rounded-2xl border border-white/10 bg-luxury-charcoal/80 py-3.5 pl-12 pr-4 text-sm text-white placeholder:text-white/35 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.6)] outline-none transition focus:border-brand-blue/50 focus:ring-4 focus:ring-brand-blue/15"
               />
             </label>

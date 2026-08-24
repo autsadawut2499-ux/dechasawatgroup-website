@@ -45,6 +45,23 @@ export const en = {
     saveError: "Something went wrong. Please try again.",
     invalidSlug: "URL can only contain letters, numbers and hyphens",
   },
+  hero: {
+    badge: "AI Web Editor",
+    titleLeft: "Build a website",
+    titleCenter: "with",
+    titleRight: "by yourself",
+    subtitle:
+      "Unlock your business potential with a professional, easy-to-use website builder powered by AI.",
+    ctaPrimary: "Browse Templates",
+    ctaSecondary: "Create with AI",
+  },
+  store: {
+    title: "Digital Store",
+    description:
+      "A curated collection of ready-to-use Websites, Web Apps, Plugins, Tools, and PWA — browse, purchase, and access from your library instantly.",
+    searchPlaceholder: "Search by product, tag, creator, or description...",
+    all: "All",
+  },
 } as const;
 
 export type Messages = typeof en;

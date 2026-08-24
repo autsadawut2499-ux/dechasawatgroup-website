@@ -219,10 +219,10 @@ export default function EditorPage() {
           AI Web Generator
         </div>
         <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
-          สร้างเว็บไซต์ด้วย AI
+          {t("editor.title")}
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-white/60">
-          กรอกข้อมูลธุรกิจของคุณ ระบบจะสร้างเว็บไซต์แบบ Single-file HTML พร้อม Subdomain ของคุณเอง
+          {t("editor.subtitle")}
         </p>
       </div>
 
@@ -232,34 +232,34 @@ export default function EditorPage() {
       >
         <div className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/90">ชื่อแบรนด์ / ธุรกิจ</label>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.businessNameLabel")}</label>
             <input
               required
               value={form.business_name}
               onChange={(e) => handleChange("business_name", e.target.value)}
-              placeholder="เช่น Planasia Housing Project"
+              placeholder={t("editor.businessNamePlaceholder")}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/90">ประเภทธุรกิจ / ธีมเว็บไซต์</label>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.businessTypeLabel")}</label>
             <input
               required
               value={form.business_type}
               onChange={(e) => handleChange("business_type", e.target.value)}
-              placeholder="เช่น Home Builder, Architect, Café"
+              placeholder={t("editor.businessTypePlaceholder")}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/90">โทนสีที่ต้องการ</label>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.colorThemeLabel")}</label>
             <input
               required
               value={form.color_theme}
               onChange={(e) => handleChange("color_theme", e.target.value)}
-              placeholder="เช่น Warm Minimalist, Luxurious & Modern"
+              placeholder={t("editor.colorThemePlaceholder")}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
           </div>
@@ -289,12 +289,12 @@ export default function EditorPage() {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-white/90">
-              ชื่อ Custom Slug / Subdomain (ไม่บังคับ)
+              {t("editor.slugLabel")}
             </label>
             <input
               value={form.slug}
               onChange={(e) => handleChange("slug", e.target.value)}
-              placeholder="เช่น planasia (ภาษาอังกฤษหรือตัวเลข)"
+              placeholder={t("editor.slugPlaceholder")}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
           </div>
@@ -309,11 +309,11 @@ export default function EditorPage() {
           {loading ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              กำลังสร้างเว็บไซต์...
+              {t("editor.generating")}
             </>
           ) : (
             <>
-              สร้างเว็บไซต์ด้วย AI
+              {t("editor.generate")}
               <ArrowRight className="h-5 w-5" />
             </>
           )}

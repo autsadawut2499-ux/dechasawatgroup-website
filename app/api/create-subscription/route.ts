@@ -5,6 +5,7 @@ import { getSiteStatus } from "@/lib/generatedSitesApi";
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const STRIPE_PRICE_MONTHLY = process.env.STRIPE_PRICE_MONTHLY;
 const STRIPE_PRICE_ANNUAL = process.env.STRIPE_PRICE_ANNUAL;
+const STRIPE_PRICE_ONETIME = process.env.STRIPE_PRICE_ONETIME;
 
 function getRootUrl() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
@@ -18,12 +19,13 @@ function getRootUrl() {
 const planPrices: Record<string, string | undefined> = {
   monthly: STRIPE_PRICE_MONTHLY,
   annual: STRIPE_PRICE_ANNUAL,
+  onetime: STRIPE_PRICE_ONETIME,
 };
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { slug, plan } = body;
+    const { slug, plan, method = "card" } = body;
 
     if (!slug || !plan || !planPrices[plan]) {
       return NextResponse.json(
@@ -68,9 +70,16 @@ export async function POST(request: NextRequest) {
     const rootUrl = getRootUrl();
     const encodedSlug = encodeURIComponent(slug);
 
+    const isOneTime = plan === "onetime";
+    const paymentMethods: string[] = isOneTime
+      ? method === "promptpay"
+        ? ["promptpay"]
+        : ["card"]
+      : ["card"];
+
     const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      payment_method_types: ["card"],
+      mode: isOneTime ? "payment" : "subscription",
+      payment_method_types: paymentMethods,
       line_items: [
         {
           price: planPrices[plan]!,
@@ -80,6 +89,7 @@ export async function POST(request: NextRequest) {
       metadata: {
         slug,
         plan,
+        method,
       },
       success_url: `${rootUrl}/editor?slug=${encodedSlug}&status=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${rootUrl}/editor?slug=${encodedSlug}&paywall=1&status=cancel`,
