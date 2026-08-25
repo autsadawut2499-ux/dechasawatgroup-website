@@ -17,7 +17,7 @@ export const th = {
   },
   editor: {
     title: "SkyNine AI Web Generator",
-    subtitle: "สร้างเว็บไซต์ 5 หน้าครบสมบูรณ์ในไม่กี่นาที",
+    subtitle: "ยกระดับธุรกิจของคุณด้วย AI สร้างเว็บไซต์อัตโนมัติ",
     businessNameLabel: "ชื่อแบรนด์ / ธุรกิจ",
     businessNamePlaceholder: "เช่น สกาย คอฟฟี่",
     businessTypeLabel: "ประเภทธุรกิจ",

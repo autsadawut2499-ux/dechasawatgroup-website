@@ -17,7 +17,7 @@ export const en = {
   },
   editor: {
     title: "SkyNine AI Web Generator",
-    subtitle: "Create a complete 5-page landing page in minutes",
+    subtitle: "Elevate your business with AI-powered automated website creation",
     businessNameLabel: "Brand / Business Name",
     businessNamePlaceholder: "e.g. Sky Coffee",
     businessTypeLabel: "Business Type",

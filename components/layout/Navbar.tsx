@@ -56,30 +56,32 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
         <a href="/" className="group flex items-center gap-2">
           {navbar.logoImageUrl ? (
             <motion.img
-              whileHover={{ scale: 1.06 }}
+              whileHover={{ scale: 1.05 }}
               src={navbar.logoImageUrl}
               alt="SkyNine"
-              className="h-10 w-10 rounded-xl object-cover shadow-card"
+              className="h-10 w-auto object-contain"
             />
           ) : (
-            <motion.span
-              whileHover={{ rotate: 12, scale: 1.08 }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-card"
-            >
-              <Cloud className="h-5 w-5" />
-            </motion.span>
+            <>
+              <motion.span
+                whileHover={{ rotate: 12, scale: 1.08 }}
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-card"
+              >
+                <Cloud className="h-5 w-5" />
+              </motion.span>
+              <span
+                className={cn(
+                  "text-lg font-bold transition-colors duration-300",
+                  dark ? "text-white" : scrolled ? "text-ink" : "text-white"
+                )}
+              >
+                Sky
+                <span className={dark || !scrolled ? "text-brand-blue-light" : "text-brand-blue"}>
+                  Nine
+                </span>
+              </span>
+            </>
           )}
-          <span
-            className={cn(
-              "text-lg font-bold transition-colors duration-300",
-              dark ? "text-white" : scrolled ? "text-ink" : "text-white"
-            )}
-          >
-            Sky
-            <span className={dark || !scrolled ? "text-brand-blue-light" : "text-brand-blue"}>
-              Nine
-            </span>
-          </span>
         </a>
 
         <nav className="hidden items-center gap-8 lg:flex">

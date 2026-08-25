@@ -4,7 +4,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   navbar: {
     logoText: "Sky",
     logoSubText: "Nine",
-    logoImageUrl: "",
+    logoImageUrl: "/logo.svg",
     links: [
       { id: "nav_home", label: "หน้าแรก", href: "/" },
       { id: "nav_services", label: "บริการ", href: "/#services" },

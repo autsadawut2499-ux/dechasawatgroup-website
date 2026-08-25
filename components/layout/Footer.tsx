@@ -39,17 +39,19 @@ export function Footer({ theme = "light" }: FooterProps = {}) {
                   alt="SkyNine"
                   loading="lazy"
                   decoding="async"
-                  className="h-9 w-9 rounded-xl object-cover"
+                  className="h-9 w-auto object-contain"
                 />
               ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white">
-                  <Cloud className="h-4 w-4" />
-                </span>
+                <>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white">
+                    <Cloud className="h-4 w-4" />
+                  </span>
+                  <span className={cn("text-lg font-bold", dark ? "text-white" : "text-ink")}>
+                    Sky
+                    <span className={dark ? "text-brand-blue-light" : "text-brand-blue"}>Nine</span>
+                  </span>
+                </>
               )}
-              <span className={cn("text-lg font-bold", dark ? "text-white" : "text-ink")}>
-                Sky
-                <span className={dark ? "text-brand-blue-light" : "text-brand-blue"}>Nine</span>
-              </span>
             </div>
             <p
               className={cn(

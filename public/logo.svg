@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <defs>
+    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <radialGradient id="glowGradient" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(34,211,238,0.4)" />
+      <stop offset="100%" stop-color="rgba(168,85,247,0)" />
+    </radialGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.5 0" />
+    </filter>
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Glow background -->
+  <circle cx="200" cy="130" r="95" fill="url(#glowGradient)" />
+
+  <!-- 3D intertwined ring icon -->
+  <g filter="url(#dropShadow)">
+    <!-- Outer intertwined band -->
+    <path
+      d="M 200 65
+         C 155 65 120 95 120 130
+         C 120 165 155 185 200 195
+         C 245 185 280 165 280 130
+         C 280 95 245 65 200 65 Z"
+      fill="none"
+      stroke="url(#ringGradient)"
+      stroke-width="22"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.9"
+    />
+    <!-- Inner S-swirl giving depth -->
+    <path
+      d="M 155 110
+         C 170 90 210 90 225 115
+         C 240 140 210 165 185 160
+         C 160 155 145 180 165 200
+         C 190 225 235 210 245 185"
+      fill="none"
+      stroke="url(#ringGradient)"
+      stroke-width="12"
+      stroke-linecap="round"
+      opacity="0.85"
+    />
+  </g>
+
+  <!-- Highlight points for 3D shine -->
+  <circle cx="170" cy="95" r="6" fill="#ffffff" opacity="0.5" />
+  <circle cx="245" cy="170" r="4" fill="#ffffff" opacity="0.4" />
+
+  <!-- Brand text -->
+  <text
+    x="200"
+    y="280"
+    text-anchor="middle"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="56"
+    font-weight="600"
+    fill="#0f172a"
+  >
+    SkyNine
+  </text>
+</svg>
