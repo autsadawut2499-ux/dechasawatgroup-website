@@ -9,7 +9,9 @@ import {
   Globe,
   Loader2,
   Monitor,
+  Smartphone,
   Sparkles,
+  Tablet,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -148,6 +150,7 @@ export default function EditorPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [slugError, setSlugError] = useState<string | null>(null);
   const [checkingSlug, setCheckingSlug] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -489,7 +492,15 @@ export default function EditorPage() {
     </>
   );
 
-  const renderPreview = () => (
+  const renderPreview = () => {
+    const deviceWidth =
+      previewDevice === "desktop"
+        ? "w-full"
+        : previewDevice === "tablet"
+          ? "w-[768px]"
+          : "w-[375px]";
+
+    return (
     <>
       <div className="text-center">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300">
@@ -511,7 +522,32 @@ export default function EditorPage() {
       )}
 
       <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-[0_0_60px_-20px_rgba(59,110,246,0.25)] backdrop-blur-xl sm:p-6">
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#0B1221]">
+        <div className="mb-4 flex justify-center gap-2">
+          {[
+            { key: "desktop", label: "Desktop", icon: Monitor },
+            { key: "tablet", label: "Tablet", icon: Tablet },
+            { key: "mobile", label: "Mobile", icon: Smartphone },
+          ].map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPreviewDevice(key as "desktop" | "tablet" | "mobile")}
+              className={`
+                inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all
+                ${
+                  previewDevice === key
+                    ? "border-brand-blue-light bg-brand-blue-light/20 text-white"
+                    : "border-white/10 bg-white/[0.05] text-white/70 hover:bg-white/[0.08]"
+                }
+              `}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className={`relative mx-auto aspect-[16/9] overflow-hidden rounded-2xl bg-[#0B1221] ${deviceWidth}`}>
           {siteStatus?.subdomain ? (
             <iframe
               title={`Preview ${siteStatus.business_name || siteStatus.subdomain}`}
@@ -554,6 +590,7 @@ export default function EditorPage() {
       )}
     </>
   );
+};
 
   const renderPaywall = () => (
     <>
