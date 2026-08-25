@@ -5,7 +5,7 @@ import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi
 import { isSupportedLocale } from "@/lib/i18n";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash-latest";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -123,8 +123,14 @@ export async function POST(request: NextRequest) {
 
     if (!apiRes.ok) {
       const err = await apiRes.text();
+      console.error("Gemini API error:", { status: apiRes.status, detail: err });
       return NextResponse.json(
-        { error: "Gemini API ตอบกลับผิดพลาด", detail: err },
+        {
+          error: "Gemini API ตอบกลับผิดพลาด",
+          status: apiRes.status,
+          model: GEMINI_MODEL,
+          detail: err,
+        },
         { status: 502 }
       );
     }
