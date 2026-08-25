@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -15,6 +16,7 @@ import {
   Copy,
   Check,
   Monitor,
+  CreditCard,
 } from "lucide-react";
 
 type Template = {
@@ -45,6 +47,13 @@ export default function TemplatesPage() {
   const [cloneResult, setCloneResult] = useState<{ url: string; preview_url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const urlSessionId = searchParams.get("session_id");
+  const urlTemplateId = searchParams.get("template_id");
+  const isCanceled = searchParams.get("canceled") === "1";
+
   useEffect(() => {
     fetch("/api/templates")
       .then((res) => res.json())
@@ -54,6 +63,53 @@ export default function TemplatesPage() {
       .catch(() => setError("โหลดเทมเพลตไม่สำเร็จ"))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!templates.length) return;
+
+    if (isCanceled) {
+      setError("การชำระเงินถูกยกเลิก กรุณาลองใหม่อีกครั้ง");
+      router.replace("/templates", { scroll: false });
+    }
+
+    if (urlSessionId && urlTemplateId) {
+      const template = templates.find((t) => t.id === urlTemplateId);
+      if (template) {
+        openPreview(template).then(() => {
+          autoCloneAfterPayment(template, urlSessionId);
+        });
+      }
+    } else if (urlTemplateId) {
+      const template = templates.find((t) => t.id === urlTemplateId);
+      if (template) {
+        openPreview(template);
+      }
+    }
+  }, [urlSessionId, urlTemplateId, isCanceled, templates]);
+
+  const autoCloneAfterPayment = async (template: Template, sessionId: string) => {
+    setCloning(true);
+    setError(null);
+    setCloneResult(null);
+
+    try {
+      const res = await fetch(`/api/templates/${template.id}/clone`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "การคัดลอกเทมเพลตล้มเหลว");
+
+      setCloneResult(data);
+      router.replace("/templates", { scroll: false });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "การคัดลอกเทมเพลตล้มเหลว");
+    } finally {
+      setCloning(false);
+    }
+  };
 
   const filtered = templates.filter((t) => {
     const inCategory = activeCategory === "ทั้งหมด" || t.category === activeCategory;
@@ -85,6 +141,46 @@ export default function TemplatesPage() {
   };
 
   const handleClone = async () => {
+    if (!selected) return;
+    setCloning(true);
+    setError(null);
+    setCloneResult(null);
+
+    try {
+      if (selected.price > 0) {
+        const res = await fetch(`/api/templates/${selected.id}/checkout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subdomain: cloneForm.slug,
+            business_name: cloneForm.business_name,
+            customer_phone: cloneForm.customer_phone,
+            default_locale: "th",
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "การสร้างการชำระเงินล้มเหลว");
+        if (data.free) {
+          // If the template is free but status/price was not in sync, clone directly.
+          await cloneFreeTemplate();
+          return;
+        }
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+      } else {
+        await cloneFreeTemplate();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "การคัดลอกเทมเพลตล้มเหลว");
+    } finally {
+      setCloning(false);
+    }
+  };
+
+  const cloneFreeTemplate = async () => {
     if (!selected) return;
     setCloning(true);
     setError(null);
@@ -296,10 +392,12 @@ export default function TemplatesPage() {
                     >
                       {cloning ? (
                         <Loader2 className="h-5 w-5 animate-spin" />
+                      ) : selected.price > 0 ? (
+                        <CreditCard className="h-5 w-5" />
                       ) : (
                         <Copy className="h-5 w-5" />
                       )}
-                      {selected.price > 0 ? `ซื้อและใช้เทมเพลต (฿${selected.price})` : "ใช้เทมเพลตนี้"}
+                      {selected.price > 0 ? `ชำระเงินและใช้เทมเพลต (฿${selected.price})` : "ใช้เทมเพลตนี้"}
                     </Button>
 
                     {error && <p className="text-sm text-red-300">{error}</p>}

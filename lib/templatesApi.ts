@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export interface Template {
   id: string;
@@ -62,7 +63,8 @@ export async function cloneTemplateToSite(
     business_name: string;
     customer_phone: string;
     default_locale?: "th" | "en";
-  }
+  },
+  sessionId?: string
 ): Promise<{ subdomain: string; preview_url: string; url: string }> {
   if (!supabase) {
     throw new Error("Supabase is not configured");
@@ -73,7 +75,39 @@ export async function cloneTemplateToSite(
     throw new Error("Template not found or not published");
   }
 
-  const cleanSubdomain = subdomain
+  if (template.price > 0) {
+    if (!sessionId) {
+      throw new Error("Payment session is required for paid templates");
+    }
+    if (!isStripeConfigured()) {
+      throw new Error("Stripe is not configured");
+    }
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.payment_status !== "paid") {
+      throw new Error("Payment has not been completed");
+    }
+    if (session.metadata?.templateId !== templateId) {
+      throw new Error("Payment session does not match the selected template");
+    }
+  }
+
+  let siteSubdomain = subdomain;
+  let siteOverrides = { ...overrides };
+
+  if (sessionId) {
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    siteSubdomain = session.metadata?.subdomain || subdomain;
+    siteOverrides = {
+      business_name: session.metadata?.business_name || overrides.business_name,
+      customer_phone: session.metadata?.customer_phone || overrides.customer_phone,
+      default_locale: (session.metadata?.default_locale as "th" | "en" | undefined) ||
+        overrides.default_locale,
+    };
+  }
+
+  const cleanSubdomain = siteSubdomain
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9-]/g, "")
@@ -91,11 +125,11 @@ export async function cloneTemplateToSite(
   const html = template.html ?? "";
 
   await saveGeneratedSite(cleanSubdomain, html, {
-    business_name: overrides.business_name,
+    business_name: siteOverrides.business_name,
     business_type: template.category ?? "general",
     color_theme: "default",
-    customer_phone: overrides.customer_phone,
-    default_locale: overrides.default_locale ?? "th",
+    customer_phone: siteOverrides.customer_phone,
+    default_locale: siteOverrides.default_locale ?? "th",
     template_id: templateId,
   });
 
