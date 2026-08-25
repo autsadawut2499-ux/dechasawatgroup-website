@@ -146,6 +146,8 @@ export default function EditorPage() {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [slugError, setSlugError] = useState<string | null>(null);
+  const [checkingSlug, setCheckingSlug] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -227,11 +229,55 @@ export default function EditorPage() {
   }
 
   const handleChange = (key: string, value: string) => {
+    if (key === "slug") {
+      const sanitized = value
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9-]/g, "")
+        .replace(/--+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      setForm((prev) => ({ ...prev, [key]: sanitized }));
+      return;
+    }
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
+  useEffect(() => {
+    const slug = form.slug.trim();
+    if (!slug) {
+      setSlugError(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setCheckingSlug(true);
+      try {
+        const res = await fetch(`/api/check-slug?slug=${encodeURIComponent(slug)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          setSlugError(data.error || t("editor.invalidSlug"));
+        } else if (!data.available) {
+          setSlugError("ชื่อ URL นี้ถูกใช้ไปแล้ว กรุณาเปลี่ยนชื่อใหม่");
+        } else {
+          setSlugError(null);
+        }
+      } catch {
+        setSlugError(t("editor.invalidSlug"));
+      } finally {
+        setCheckingSlug(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [form.slug, t]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (slugError) {
+      setError(slugError);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setMessage(null);
@@ -405,6 +451,12 @@ export default function EditorPage() {
                 className="w-full bg-transparent px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:bg-white/[0.03]"
               />
             </div>
+            {checkingSlug && (
+              <p className="mt-1.5 text-xs text-white/50">กำลังตรวจสอบ URL...</p>
+            )}
+            {slugError && !checkingSlug && (
+              <p className="mt-1.5 text-xs text-red-300">{slugError}</p>
+            )}
           </div>
         </div>
 
