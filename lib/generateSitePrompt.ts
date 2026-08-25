@@ -60,9 +60,22 @@ You are a world-class Senior Frontend Developer and UI/UX Expert. Your objective
    - Fully responsive design optimized for all screens (Mobile, Tablet, and Desktop).
    - A footer at the bottom of the page containing placeholder social media links, copyright notice for ${inputs.business_name}, and a discreet "Admin" login link.
 
-5. Content:
+5. Page Structure (5-Page Website):
+   The website must be divided into 5 distinct page/section views accessible through the 5 main menus. Each page should be a full section with an id and internal anchors, or a separate scrollable page. Use the following structure:
+
+   - Home Page (id="home"): Hero section with a strong headline and 2 CTA buttons; a Featured Services/Products grid with 3-6 cards (image, title, short description, price or CTA); a Testimonials/Social Proof section with 2-4 customer quotes; a bottom CTA banner before the footer.
+
+   - Services/Products Page (id="services" or "products"): A grid layout of at least 6 items with images, descriptions and pricing. Add a search/filter bar and category tabs. Each item should be clickable to show a detail view (modal or expanded card) with more information and a contact/order CTA.
+
+   - Portfolio/Blog Page (id="portfolio" or "blog"): A project gallery with category filter buttons. Below the gallery, include a Blog/Articles list with titles, short excerpts and read-more links.
+
+   - About Us Page (id="about"): Company story, vision, mission, core values (as icons or cards), and team member profiles (name, role, photo placeholder).
+
+   - Contact Us Page (id="contact"): A fully functional contact form with fields for name, phone, email and message that stores submissions in localStorage; official contact details (phone, email, address); and a map placeholder (e.g. an embedded Google Maps iframe or a styled placeholder div).
+
+6. Content:
    - Avoid using "Lorem Ipsum". Write realistic dummy content relevant to the ${inputs.business_type} across all sections, in the target language ${locale}.
-   - Include basic interactive JavaScript elements, such as a functional mobile hamburger menu for toggling navigation on small screens.
+   - Include basic interactive JavaScript elements, such as a functional mobile hamburger menu for toggling navigation on small screens, the contact form, search/filter and detail views.
 
 6. Built-in Admin Editor (No-Code):
    - Add a small padlock icon in the footer labeled "Admin". When clicked, open a simple modal that asks for the owner's phone number.
@@ -76,6 +89,14 @@ You are a world-class Senior Frontend Developer and UI/UX Expert. Your objective
    - When the owner clicks "Reset", remove all contenteditable attributes, hide the toolbar and clear the local editor state.
    - Store the entered phone number in localStorage under key "skynine_admin_phone" and the slug under "skynine_admin_slug" so the owner does not need to re-enter them on every visit.
    - Keep the admin toolbar compact, unobtrusive and in the same language as the page.
+
+7. Admin Dashboard (No-Code):
+   - After the owner logs in, in addition to the editor toolbar, reveal an "Admin" panel/floating button that opens a compact dashboard overlay.
+   - Dashboard: show 3 summary cards with mock counts for Visitors, Contact Inquiries and Total Orders (or a short message if no real data yet).
+   - CMS Content: list the 5 main page sections (Home, Services/Products, Portfolio/Blog, About, Contact) with quick navigation links so the owner can jump to each section.
+   - Inquiries: display contact form submissions stored in localStorage in a simple table (Name, Phone, Email, Message, Date) and a "Delete" button to remove an entry.
+   - Orders: if the website has a product/order feature, show the same localStorage order list in a table (Product, Qty, Total, Customer, Date) and allow deleting an entry.
+   - Keep the dashboard visually distinct (e.g. a dark panel) and labels in the target language ${locale}.
 
 [Output Format]
 Return ONLY the complete HTML code enclosed in a Markdown Code Block (\`\`\`html ... \`\`\`). Do not include any explanations or extra text outside of the code block so that the backend system can automatically parse and save it as the customer's .html file.`;
