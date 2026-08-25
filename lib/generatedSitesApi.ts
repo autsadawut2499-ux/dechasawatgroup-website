@@ -30,6 +30,7 @@ export interface SiteMetadata {
   customer_name?: string;
   customer_phone?: string;
   default_locale?: "th" | "en";
+  template_id?: string;
 }
 
 export interface SiteRecord extends SiteMetadata {
@@ -74,6 +75,7 @@ export async function saveGeneratedSite(
         customer_name: metadata?.customer_name,
         customer_phone: metadata?.customer_phone,
         default_locale: metadata?.default_locale ?? "th",
+        template_id: metadata?.template_id,
       },
       { onConflict: "subdomain" }
     );
