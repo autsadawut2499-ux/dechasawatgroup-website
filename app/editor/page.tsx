@@ -127,6 +127,15 @@ const plans = [
     description: "ประหยัดกว่า 2 เดือน",
     popular: true,
   },
+  {
+    key: "onetime",
+    name: "ซื้อขาด / PromptPay",
+    price: "2,990",
+    unit: "บาท (ชำระครั้งเดียว)",
+    description: "เปิดใช้งานถาวร ชำระผ่าน QR PromptPay หรือบัตรเครดิต",
+    popular: false,
+    method: "promptpay",
+  },
 ];
 
 export default function EditorPage() {
@@ -310,7 +319,7 @@ export default function EditorPage() {
     }
   };
 
-  const handleSubscribe = async (plan: string) => {
+  const handleSubscribe = async (plan: string, method?: string) => {
     if (!slug) return;
     setCheckoutLoading(plan);
     setError(null);
@@ -319,7 +328,7 @@ export default function EditorPage() {
       const res = await fetch("/api/create-subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, plan }),
+        body: JSON.stringify({ slug, plan, method: method || "card" }),
       });
 
       const data = await res.json();
@@ -641,7 +650,7 @@ export default function EditorPage() {
             <p className="mt-3 text-sm text-white/60">{plan.description}</p>
 
             <Button
-              onClick={() => handleSubscribe(plan.key)}
+              onClick={() => handleSubscribe(plan.key, (plan as { method?: string }).method || "card")}
               disabled={!!checkoutLoading}
               className="mt-6 w-full"
               size="lg"
@@ -736,7 +745,7 @@ export default function EditorPage() {
     <>
       <Navbar theme="dark" forceSolid />
       <main className="min-h-screen bg-[#050A1C] px-6 py-32">
-        <Container className="max-w-2xl">
+        <Container className={mode === "preview" ? "max-w-full" : "max-w-2xl"}>
           {mode === "form" && renderForm()}
           {mode === "preview" && renderPreview()}
           {mode === "paywall" && renderPaywall()}
