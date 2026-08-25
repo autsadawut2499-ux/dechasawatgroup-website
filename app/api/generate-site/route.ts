@@ -5,7 +5,7 @@ import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi
 import { isSupportedLocale } from "@/lib/i18n";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash-latest";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
