@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Thai } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { StoreHydration } from "@/components/StoreHydration";
 import {
   SITE_URL,
@@ -24,8 +23,6 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-/** GA4 Measurement ID — override via env without a code change if needed. */
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-HDGQEBST13";
 
 const social = buildSocialMetadata({
   title: SITE_TITLE_DEFAULT,
@@ -70,13 +67,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <link rel="dns-prefetch" href={supabaseUrl} />
           </>
         )}
+
+        {/* Google tag (gtag.js) */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-55D2DK8B7R"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-55D2DK8B7R');
+            `,
+          }}
+        />
       </head>
       <body className="font-sans">
         <I18nProvider initialLocale={locale}>
           <StoreHydration />
           {children}
-          {/* Loads gtag.js site-wide and sends page_view on App Router navigations. */}
-          <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
         </I18nProvider>
       </body>
     </html>
