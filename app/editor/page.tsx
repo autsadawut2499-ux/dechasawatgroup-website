@@ -34,6 +34,80 @@ type SiteStatus = {
   preview_url: string;
 };
 
+const BUSINESS_TYPES = [
+  "คาเฟ่ / ร้านอาหาร / ร้านกาแฟ",
+  "คลินิก / ความงาม / สปา",
+  "ร้านค้าปลีก / E-commerce / ขายสินค้าออนไลน์",
+  "อสังหาริมทรัพย์ / รับสร้างบ้าน / นายหน้า",
+  "บริการรับเหมา / ช่างซ่อม / ทำความสะอาด",
+  "โรงแรม / ที่พัก / โฮมสเตย์",
+  "บริษัทเอเจนซี่ / องค์กร / ที่ปรึกษา",
+  "ฟิตเนส / ยิม / สถาบันการศึกษา / คอร์สเรียน",
+  "ฟรีแลนซ์ / พอร์ตโฟลิโอส่วนตัว",
+  "คลินิกสัตว์แพทย์ / เพ็ทช็อป / อาหารสัตว์",
+  "ร้านเสริมสวย / ทำเล็บ / สตูดิโอสัก",
+  "ร้านขายยา / ผลิตภัณฑ์เสริมอาหาร / สมุนไพร",
+  "ร้านดอกไม้ / รับจัดงานแต่งงาน / อีเวนต์",
+  "โลจิสติกส์ / ขนส่งสินค้า / แพ็กของ",
+  "บริการบัญชี / กฎหมาย / ที่ปรึกษาธุรกิจ",
+  "ช่างภาพ / สตูดิโอถ่ายภาพ / ตัดต่อวิดีโอ",
+  "ศูนย์ซ่อมรถ / ประดับยนต์ / คาร์แคร์",
+  "ร้านขายเสื้อผ้า / แฟชั่น / เครื่องประดับ",
+  "เกษตรกรรม / อุปกรณ์การเกษตร / ต้นไม้",
+  "อื่นๆ (ระบุเอง)",
+];
+
+const COLOR_THEMES = [
+  {
+    value: "มินิมอล / เอิร์ธโทน",
+    label: "มินิมอล / เอิร์ธโทน (เหมาะกับ คาเฟ่, บ้าน, งานแต่ง)",
+  },
+  {
+    value: "น้ำเงินเข้ม / กรมท่า (Corporate Blue)",
+    label: "น้ำเงินเข้ม / กรมท่า — Corporate Blue (เหมาะกับ บริษัท, องค์กร, การเงิน)",
+  },
+  {
+    value: "เขียวธรรมชาติ / สมุนไพร (Eco & Nature)",
+    label: "เขียวธรรมชาติ / สมุนไพร — Eco & Nature (เหมาะกับ เกษตร, ออร์แกนิก, คลินิกสุขภาพ)",
+  },
+  {
+    value: "พาสเทลหวาน / น่ารัก",
+    label: "พาสเทลหวาน / น่ารัก (เหมาะกับ เบเกอรี่, ร้านเสื้อผ้าเด็ก, สปา)",
+  },
+  {
+    value: "ดำสนิท / ลักชูรี / ดาร์กโมเดิร์น",
+    label: "ดำสนิท / ลักชูรี / ดาร์กโมเดิร์น (เหมาะกับ บาร์, สตูดิโอ, แฟชั่นหรู, รถยนต์)",
+  },
+  {
+    value: "ส้มสดใส / พลังงาน (Vibrant Orange)",
+    label: "ส้มสดใส / พลังงาน — Vibrant Orange (เหมาะกับ ฟิตเนส, ท่องเที่ยว, อาหาร)",
+  },
+  {
+    value: "แดงทรงพลัง / คลาสสิก",
+    label: "แดงทรงพลัง / คลาสสิก (เหมาะกับ ร้านอาหาร, โปรโมชั่น)",
+  },
+  {
+    value: "ม่วงพรีเมียม / ลึกลับ",
+    label: "ม่วงพรีเมียม / ลึกลับ (เหมาะกับ ความงาม, เทคโนโลยี, สตูดิโอ)",
+  },
+  {
+    value: "เหลืองทอง / สว่างสดใส",
+    label: "เหลืองทอง / สว่างสดใส (เหมาะกับ ร้านทอง, บริการพรีเมียม, โรงแรม)",
+  },
+  {
+    value: "เทาโมเดิร์น / สไตล์ลอฟท์",
+    label: "เทาโมเดิร์น / สไตล์ลอฟท์ (เหมาะกับ งานก่อสร้าง, สถาปนิก, ไอที)",
+  },
+  {
+    value: "ฟ้าสดใส / สไตล์เทค",
+    label: "ฟ้าสดใส / สไตล์เทค (เหมาะกับ สตาร์ทอัพ, แอปพลิเคชัน, บริการออนไลน์)",
+  },
+  {
+    value: "อื่นๆ (ระบุเฉดสีหรือโค้ดสีเอง)",
+    label: "อื่นๆ — ระบุเฉดสีหรือโค้ดสีเอง",
+  },
+];
+
 const plans = [
   {
     key: "monthly",
@@ -245,24 +319,40 @@ export default function EditorPage() {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.businessTypeLabel")}</label>
-            <input
+            <select
               required
               value={form.business_type}
               onChange={(e) => handleChange("business_type", e.target.value)}
-              placeholder={t("editor.businessTypePlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
-            />
+              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
+            >
+              <option value="" disabled className="bg-luxury-navy text-white/50">
+                {t("editor.businessTypePlaceholder")}
+              </option>
+              {BUSINESS_TYPES.map((type) => (
+                <option key={type} value={type} className="bg-luxury-navy text-white">
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.colorThemeLabel")}</label>
-            <input
+            <select
               required
               value={form.color_theme}
               onChange={(e) => handleChange("color_theme", e.target.value)}
-              placeholder={t("editor.colorThemePlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
-            />
+              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
+            >
+              <option value="" disabled className="bg-luxury-navy text-white/50">
+                {t("editor.colorThemePlaceholder")}
+              </option>
+              {COLOR_THEMES.map((theme) => (
+                <option key={theme.value} value={theme.value} className="bg-luxury-navy text-white">
+                  {theme.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
