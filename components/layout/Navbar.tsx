@@ -112,7 +112,7 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
               dark ? "text-white/80" : scrolled ? "text-ink" : "text-white"
             )}
           />
-          <Button size="sm" onClick={() => { window.location.href = "/#contact"; }}>
+          <Button size="sm" onClick={() => { window.location.href = "/editor"; }}>
             {navbar.ctaLabel}
           </Button>
         </div>
@@ -183,7 +183,7 @@ export function Navbar({ forceSolid = false, theme = "light" }: NavbarProps = {}
                 className="mt-2 w-full"
                 onClick={() => {
                   setOpen(false);
-                  window.location.href = "/#contact";
+                  window.location.href = "/editor";
                 }}
               >
                 {navbar.ctaLabel}
