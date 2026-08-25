@@ -5,7 +5,16 @@ import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi
 import { isSupportedLocale } from "@/lib/i18n";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL;
+const GEMINI_MODELS = GEMINI_MODEL
+  ? [GEMINI_MODEL]
+  : [
+      "gemini-3.5-flash",
+      "gemini-2.5-flash",
+      "gemini-1.5-flash",
+      "gemini-1.5-pro",
+      "gemini-1.0-pro",
+    ];
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -110,32 +119,46 @@ export async function POST(request: NextRequest) {
       locale,
     });
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+    let data: any = null;
+    let lastError: { status: number; model: string; detail: string } | null = null;
 
-    const apiRes = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.75, maxOutputTokens: 8192 },
-      }),
-    });
+    for (const model of GEMINI_MODELS) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
-    if (!apiRes.ok) {
+      const apiRes = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.75, maxOutputTokens: 8192 },
+        }),
+      });
+
+      if (apiRes.ok) {
+        data = await apiRes.json();
+        console.log("Gemini API success:", { model });
+        break;
+      }
+
       const err = await apiRes.text();
-      console.error("Gemini API error:", { status: apiRes.status, detail: err });
+      console.error("Gemini API error:", { status: apiRes.status, model, detail: err });
+      lastError = { status: apiRes.status, model, detail: err };
+
+      const isRetryable = apiRes.status === 503 || apiRes.status === 429 || apiRes.status === 404;
+      if (!isRetryable) break;
+    }
+
+    if (!data) {
       return NextResponse.json(
         {
           error: "Gemini API ตอบกลับผิดพลาด",
-          status: apiRes.status,
-          model: GEMINI_MODEL,
-          detail: err,
+          status: lastError?.status,
+          model: lastError?.model,
+          detail: lastError?.detail,
         },
         { status: 502 }
       );
     }
-
-    const data = await apiRes.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
 
     if (!rawText) {
