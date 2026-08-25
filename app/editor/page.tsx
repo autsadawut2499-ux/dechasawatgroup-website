@@ -292,7 +292,8 @@ export default function EditorPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "เกิดข้อผิดพลาด");
+        const detail = data.detail ? ` [status ${data.status || res.status}] ${data.detail}` : "";
+        throw new Error((data.error || "เกิดข้อผิดพลาด") + detail);
       }
 
       setSlug(data.subdomain);
