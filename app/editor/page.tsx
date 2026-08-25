@@ -60,6 +60,7 @@ export default function EditorPage() {
     business_name: "",
     business_type: "",
     color_theme: "",
+    customer_phone: "",
     user_custom_notes: "",
     slug: "",
     default_locale: locale,
@@ -260,6 +261,18 @@ export default function EditorPage() {
               value={form.color_theme}
               onChange={(e) => handleChange("color_theme", e.target.value)}
               placeholder={t("editor.colorThemePlaceholder")}
+              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-white/90">{t("editor.customerPhoneLabel")}</label>
+            <input
+              required
+              type="tel"
+              value={form.customer_phone}
+              onChange={(e) => handleChange("customer_phone", e.target.value)}
+              placeholder={t("editor.customerPhonePlaceholder")}
               className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
             />
           </div>

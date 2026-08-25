@@ -24,6 +24,8 @@ export const th = {
     businessTypePlaceholder: "เช่น คาเฟ่, คลินิก, เอเจนซี่",
     colorThemeLabel: "โทนสี",
     colorThemePlaceholder: "เช่น กรมท่าทอง, พาสเทล, ดำนีออน",
+    customerPhoneLabel: "เบอร์โทรเจ้าของเว็บ (ใช้เป้นรหัสผ่านแอดมิน)",
+    customerPhonePlaceholder: "0812345678",
     customNotesLabel: "บันทึกเพิ่มเติม (ถ้ามี)",
     customNotesPlaceholder: "บอกความต้องการเพิ่มเติม...",
     languageLabel: "ภาษาของหน้าเว็บ",

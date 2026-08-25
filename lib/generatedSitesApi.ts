@@ -198,6 +198,45 @@ export async function saveSiteLocale(
   if (error) throw new Error(error.message);
 }
 
+export async function getSiteOwnerPhone(slug: string): Promise<string | null> {
+  const record = await getSiteStatus(slug);
+  return record?.customer_phone?.trim() || null;
+}
+
+export async function updateGeneratedSiteHtml(slug: string, html: string) {
+  if (supabase) {
+    const { data: existing } = await supabase
+      .from("generated_sites")
+      .select("status")
+      .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
+      .single();
+
+    const { error } = await supabase
+      .from("generated_sites")
+      .update({ html })
+      .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
+
+    if (error) throw new Error(error.message);
+
+    if (existing?.status === "published") {
+      await updateMarketplaceListing(slug).catch(() => null);
+    }
+    return;
+  }
+
+  // Fallback: local filesystem
+  await ensureDir();
+  const record = await getSiteStatus(slug);
+  if (!record) throw new Error("Site not found");
+
+  const targetSlug = record.subdomain || slug;
+  const file = filePath(targetSlug);
+  await fs.writeFile(file, html, "utf-8");
+  if (record.custom_slug && record.custom_slug !== targetSlug) {
+    await fs.writeFile(filePath(record.custom_slug), html, "utf-8");
+  }
+}
+
 export async function publishSite(
   slug: string,
   plan: string,

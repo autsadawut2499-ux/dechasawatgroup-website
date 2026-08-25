@@ -24,6 +24,8 @@ export const en = {
     businessTypePlaceholder: "e.g. Café, Clinic, Agency",
     colorThemeLabel: "Color Theme",
     colorThemePlaceholder: "e.g. navy & gold, pastel, dark & neon",
+    customerPhoneLabel: "Owner Phone Number (used as admin password)",
+    customerPhonePlaceholder: "0812345678",
     customNotesLabel: "Additional Notes (optional)",
     customNotesPlaceholder: "Tell us more about what you want...",
     languageLabel: "Page Language",
