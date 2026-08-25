@@ -394,12 +394,17 @@ export default function EditorPage() {
             <label className="mb-2 block text-sm font-medium text-white/90">
               {t("editor.slugLabel")}
             </label>
-            <input
-              value={form.slug}
-              onChange={(e) => handleChange("slug", e.target.value)}
-              placeholder={t("editor.slugPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light focus:bg-white/[0.08]"
-            />
+            <div className="flex overflow-hidden rounded-xl border border-white/10 bg-white/[0.05]">
+              <span className="shrink-0 bg-white/10 px-4 py-3 text-sm text-white/70">
+                skynine.com/
+              </span>
+              <input
+                value={form.slug}
+                onChange={(e) => handleChange("slug", e.target.value)}
+                placeholder={t("editor.slugPlaceholder")}
+                className="w-full bg-transparent px-4 py-3 text-white placeholder-white/30 outline-none transition-colors focus:bg-white/[0.03]"
+              />
+            </div>
           </div>
         </div>
 
