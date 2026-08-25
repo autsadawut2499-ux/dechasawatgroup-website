@@ -17,7 +17,7 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/useI18n";
 
-type ViewMode = "form" | "paywall" | "success";
+type ViewMode = "form" | "preview" | "paywall" | "success";
 
 type SiteStatus = {
   subdomain: string;
@@ -298,8 +298,8 @@ export default function EditorPage() {
 
       setSlug(data.subdomain);
       setSiteStatus(data as unknown as SiteStatus);
-      setMode("paywall");
-      setMessage("สร้างเว็บไซต์สำเร็จ กรุณาเลือกแพลนเพื่อ Publish");
+      setMode("preview");
+      setMessage("สร้างเว็บไซต์สำเร็จ ตรวจสอบตัวอย่างดังล่าง แล้วเลือกแพลนเพื่อ Publish");
     } catch (err) {
       setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
     } finally {
@@ -489,6 +489,72 @@ export default function EditorPage() {
     </>
   );
 
+  const renderPreview = () => (
+    <>
+      <div className="text-center">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300">
+          <Monitor className="h-4 w-4" />
+          ตัวอย่างเว็บไซต์ของคุณ
+        </div>
+        <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+          ตรวจสอบหน้าตาเว็บก่อนชำระเงิน
+        </h1>
+        <p className="mx-auto mt-4 max-w-lg text-white/60">
+          ลองทดสอบ 5 เมนูหลักและระบบแอดมิน หลังจากพอใจแล้วจึงเลือกแพลนเพื่อ Publish
+        </p>
+      </div>
+
+      {message && (
+        <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-emerald-200">
+          {message}
+        </div>
+      )}
+
+      <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-[0_0_60px_-20px_rgba(59,110,246,0.25)] backdrop-blur-xl sm:p-6">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#0B1221]">
+          {siteStatus?.subdomain ? (
+            <iframe
+              title={`Preview ${siteStatus.business_name || siteStatus.subdomain}`}
+              src={`/site/${siteStatus.subdomain}?preview=1`}
+              className="h-full w-full"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              loading="eager"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-white/50">
+              ไม่สามารถโหลด preview ได้
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button
+            onClick={() => setMode("paywall")}
+            size="lg"
+            className="w-full shadow-[0_0_40px_-8px_rgba(59,110,246,0.45)]"
+          >
+            <CreditCard className="h-5 w-5" />
+            ไปชำระเงินและ Publish
+          </Button>
+          <Button
+            onClick={() => setMode("form")}
+            size="lg"
+            variant="ghost"
+            className="w-full"
+          >
+            กลับไปแก้ไขข้อมูล
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+    </>
+  );
+
   const renderPaywall = () => (
     <>
       <div className="text-center">
@@ -635,6 +701,7 @@ export default function EditorPage() {
       <main className="min-h-screen bg-[#050A1C] px-6 py-32">
         <Container className="max-w-2xl">
           {mode === "form" && renderForm()}
+          {mode === "preview" && renderPreview()}
           {mode === "paywall" && renderPaywall()}
           {mode === "success" && renderSuccess()}
         </Container>
