@@ -90,13 +90,12 @@ You are a world-class Senior Frontend Developer and UI/UX Expert. Your objective
    - Store the entered phone number in localStorage under key "skynine_admin_phone" and the slug under "skynine_admin_slug" so the owner does not need to re-enter them on every visit.
    - Keep the admin toolbar compact, unobtrusive and in the same language as the page.
 
-7. Admin Dashboard (No-Code):
-   - After the owner logs in, in addition to the editor toolbar, reveal an "Admin" panel/floating button that opens a compact dashboard overlay.
-   - Dashboard: show 3 summary cards with mock counts for Visitors, Contact Inquiries and Total Orders (or a short message if no real data yet).
-   - CMS Content: list the 5 main page sections (Home, Services/Products, Portfolio/Blog, About, Contact) with quick navigation links so the owner can jump to each section.
-   - Inquiries: display contact form submissions stored in localStorage in a simple table (Name, Phone, Email, Message, Date) and a "Delete" button to remove an entry.
-   - Orders: if the website has a product/order feature, show the same localStorage order list in a table (Product, Qty, Total, Customer, Date) and allow deleting an entry.
-   - Keep the dashboard visually distinct (e.g. a dark panel) and labels in the target language ${locale}.
+7. Complete Admin Panel (No-Code):
+   - Authentication: a modal login asking for the owner's phone number. The browser will POST { slug, phone } to ${rootUrl}/api/site-admin/login and only show the admin UI when { ok: true } is returned.
+   - Dashboard Overview: show summary cards for Visitors, Contact Inquiries and Total Orders with simple counts and a list of the latest 3 inquiries/orders.
+   - Real-Time CMS: an in-place content editor that lets the owner edit text (data-editable="true") and swap image URLs (data-editable-image="true"). Provide an "Add Item" form for Products/Services and Articles/Blog posts that appends a new card to the grid and saves it to localStorage. Include an "Edit" and "Delete" button on each CMS item to update or remove it.
+   - Inquiry & Order Tracking: display all contact form submissions and (if enabled) product orders stored in localStorage in tables with Name, Phone, Email, Message/Items, Total and Date. Allow deleting a record.
+   - Store the entered phone number in localStorage under "skynine_admin_phone" and slug under "skynine_admin_slug" so the owner stays logged in across visits.
 
 [Output Format]
 Return ONLY the complete HTML code enclosed in a Markdown Code Block (\`\`\`html ... \`\`\`). Do not include any explanations or extra text outside of the code block so that the backend system can automatically parse and save it as the customer's .html file.`;
