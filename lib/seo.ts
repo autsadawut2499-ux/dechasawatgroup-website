@@ -134,7 +134,7 @@ export const SITE_KEYWORDS = [
 ];
 
 /** Official registered business phone, used consistently across all schema nodes. */
-export const BUSINESS_PHONE = "+6694286661";
+export const BUSINESS_PHONE = "+66942866661";
 export const BUSINESS_EMAIL = "dechasawat.group@gmail.com";
 
 export const BUSINESS_ADDRESS = {

@@ -223,7 +223,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     description:
       "กรอกแบบฟอร์มด้านล่าง หรือติดต่อเราผ่านช่องทางที่สะดวก ทีมงานจะติดต่อกลับภายใน 24 ชั่วโมง",
     email: "hello@dechasawatgroup.com",
-    phone: "02-123-4567",
+    phone: "094-286-6661",
     address: "123 อาคารเดชะสวัสดิ์ ถนนสุขุมวิท กรุงเทพมหานคร 10110",
   },
   footer: {
@@ -234,6 +234,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   floatingContact: {
     enabled: true,
     lineUrl: "",
-    phone: "02-123-4567",
+    phone: "094-286-6661",
   },
 };

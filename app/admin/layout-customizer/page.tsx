@@ -283,7 +283,7 @@ export default function LayoutCustomizerPage() {
                 value={content.contact.phone}
                 onChange={(e) => updateContactExtra({ phone: e.target.value })}
                 className={fieldInputClass}
-                placeholder="02-123-4567"
+                placeholder="094-286-6661"
               />
             </div>
           </div>
@@ -341,7 +341,7 @@ export default function LayoutCustomizerPage() {
                 value={content.floatingContact.phone}
                 onChange={(e) => updateFloatingContact({ phone: e.target.value })}
                 className={fieldInputClass}
-                placeholder="02-123-4567"
+                placeholder="094-286-6661"
               />
               <p className="mt-1.5 text-xs text-ink-faint">
                 เว้นว่างเพื่อซ่อนตัวเลือกโทรด่วน (ยังแสดงปุ่ม LINE ได้ตามปกติ)
