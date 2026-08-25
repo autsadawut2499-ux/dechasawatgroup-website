@@ -27,18 +27,24 @@ export const SITE_OG_TITLE = "SkyNine | Website Creation and Digital Platform De
 export const SITE_OG_DESCRIPTION =
   "ผู้เชี่ยวชาญด้านการรับสร้างเว็บไซต์และพัฒนาแพลตฟอร์ม ครบจบในที่เดียว";
 
-/** Default social preview image (absolute HTTPS) — static 1200×630 asset in /public. */
-export const SITE_OG_IMAGE_PATH = "/og-image.jpg";
-export const SITE_OG_IMAGE_URL = `${SITE_URL}${SITE_OG_IMAGE_PATH}`;
+/** External screenshot service used to render a live 1200×630 preview of any page. */
+export function getScreenshotOgImageUrl(pageUrl: string): string {
+  const cacheBust = `t=${Date.now()}`;
+  const target = pageUrl.includes("?") ? `${pageUrl}&${cacheBust}` : `${pageUrl}?${cacheBust}`;
+  return `https://image.thum.io/get/width/1200/crop/630/noanimate/${encodeURIComponent(target)}`;
+}
+
 export const SITE_OG_IMAGE_ALT =
   "SkyNine | Website Creation and Digital Platform Development";
+
+export const SITE_OG_IMAGE_URL = getScreenshotOgImageUrl(SITE_URL);
 
 export const SITE_OG_IMAGE = {
   url: SITE_OG_IMAGE_URL,
   width: 1200,
   height: 630,
   alt: SITE_OG_IMAGE_ALT,
-  type: "image/jpeg" as const,
+  type: "image/png" as const,
 };
 
 /**
@@ -53,7 +59,9 @@ export function toAbsoluteHttpsUrl(pathOrUrl: string | undefined | null): string
   return `${SITE_URL}${raw.startsWith("/") ? "" : "/"}${raw}`;
 }
 
-type OgImageInput = string | { url: string; width?: number; height?: number; alt?: string };
+type OgImageInput =
+  | string
+  | { url: string; width?: number; height?: number; alt?: string; type?: string };
 
 /**
  * Shared Open Graph + Twitter metadata so every page emits the required tags
@@ -67,7 +75,14 @@ export function buildSocialMetadata(options: {
   type?: "website" | "article";
   publishedTime?: string;
 }) {
-  const imageList = (options.images?.length ? options.images : [SITE_OG_IMAGE]).map((item) => {
+  const defaultScreenshot = {
+    url: getScreenshotOgImageUrl(options.url),
+    width: 1200,
+    height: 630,
+    alt: SITE_OG_IMAGE_ALT,
+    type: "image/png" as const,
+  };
+  const imageList = (options.images?.length ? options.images : [defaultScreenshot]).map((item) => {
     if (typeof item === "string") {
       return {
         url: toAbsoluteHttpsUrl(item),
@@ -82,7 +97,7 @@ export function buildSocialMetadata(options: {
       width: item.width ?? 1200,
       height: item.height ?? 630,
       alt: item.alt ?? SITE_OG_IMAGE_ALT,
-      type: SITE_OG_IMAGE.type,
+      type: item.type ?? "image/png",
     };
   });
 
