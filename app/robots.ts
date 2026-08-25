@@ -27,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin"],
+        disallow: ["/admin", "/api", "/editor", "/preview"],
       },
       ...socialCrawlers.map((userAgent) => ({
         userAgent,

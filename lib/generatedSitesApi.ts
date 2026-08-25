@@ -293,3 +293,21 @@ export async function isSubdomainAvailable(subdomain: string): Promise<boolean> 
     return true;
   }
 }
+
+export async function fetchPublishedGeneratedSites(): Promise<
+  { subdomain: string; updatedAt: string }[]
+> {
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("generated_sites")
+    .select("subdomain, created_at")
+    .eq("status", "published");
+
+  if (error || !data) return [];
+
+  return (data as { subdomain: string; created_at: string }[]).map((site) => ({
+    subdomain: site.subdomain,
+    updatedAt: site.created_at,
+  }));
+}

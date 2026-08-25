@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { fetchPublishedBlogPosts } from "@/lib/blogApi";
 import { fetchPublishedStoreProducts } from "@/lib/storeApi";
+import { fetchPublishedGeneratedSites } from "@/lib/generatedSitesApi";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 
 /**
@@ -10,10 +11,12 @@ import { isSupabaseConfigured } from "@/lib/supabaseClient";
  * Covers every crawlable public surface on this site:
  * - Static: homepage + in-page sections linked from the nav (บริการ / ราคา / ผลงาน / ติดต่อเรา)
  * - Static: blog index + digital store
- * - Dynamic: every published blog post and store product from Supabase
+ * - Dynamic: every published blog post, store product and generated customer site
  *
- * Admin routes (`/admin/*`) are intentionally excluded.
+ * Admin, editor, preview and API routes are intentionally excluded.
  */
+
+export const revalidate = 60;
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -52,10 +55,20 @@ async function getPublishedStoreProducts() {
   }
 }
 
+async function getPublishedGeneratedSites() {
+  if (!isSupabaseConfigured) return [];
+  try {
+    return await fetchPublishedGeneratedSites();
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, storeProducts] = await Promise.all([
+  const [posts, storeProducts, generatedSites] = await Promise.all([
     getPublishedBlogPosts(),
     getPublishedStoreProducts(),
+    getPublishedGeneratedSites(),
   ]);
   const now = new Date();
 
@@ -126,5 +139,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...blogEntries, ...storeEntries];
+  const generatedSiteEntries: MetadataRoute.Sitemap = generatedSites.map((site) => ({
+    url: absoluteUrl(`/site/${site.subdomain}`),
+    lastModified: new Date(site.updatedAt),
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries, ...storeEntries, ...generatedSiteEntries];
 }
