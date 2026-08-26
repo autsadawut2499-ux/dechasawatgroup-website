@@ -98,5 +98,18 @@ You are a world-class Senior Frontend Developer and UI/UX Expert. Your objective
    - Store the entered phone number in localStorage under "skynine_admin_phone" and slug under "skynine_admin_slug" so the owner stays logged in across visits.
 
 [Output Format]
-Return ONLY the complete HTML code enclosed in a Markdown Code Block (\`\`\`html ... \`\`\`). Do not include any explanations or extra text outside of the code block so that the backend system can automatically parse and save it as the customer's .html file.`;
+Return ONLY the complete HTML code enclosed in a Markdown Code Block (\`\`\`html ... \`\`\`). Do not include any explanations or extra text outside of the code block so that the backend system can automatically parse and save it as the customer's .html file.
+
+[Critical Auto-Continue Rule]
+The generated HTML is typically long. Write the COMPLETE code without stopping. If the response reaches the token limit before the HTML is fully finished (e.g. a tag is left open or the code is clearly incomplete), do NOT stop or summarize. Keep emitting the remaining code in the same Markdown code block until every tag is closed and the document is complete.`;
+}
+
+export function buildContinuationPrompt(continuationText: string, locale = "th"): string {
+  const tail = continuationText.slice(-4000);
+  return `You are continuing the same single-file HTML website that you just started generating. The HTML is not finished yet. Write the continuation starting exactly from the end of the following partial HTML. Do NOT repeat the beginning. Do NOT explain. Return ONLY the continuation HTML inside a Markdown code block.
+
+Partial HTML so far (last part):
+${tail}
+
+Continue in ${locale} language where text appears. Close all open tags and finish the document completely.`;
 }

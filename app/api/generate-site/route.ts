@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
+import { buildContinuationPrompt, buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
 import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
 
@@ -121,8 +121,12 @@ export async function POST(request: NextRequest) {
       locale,
     });
 
-    let data: any = null;
     let lastError: { status: number; model: string; detail: string } | null = null;
+    let activeModel: string | null = null;
+    let accumulatedRaw = "";
+    let htmlParts: string[] = [];
+    let continueCount = 0;
+    const maxContinuations = 3;
 
     for (const model of GEMINI_MODELS) {
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
@@ -137,8 +141,52 @@ export async function POST(request: NextRequest) {
       });
 
       if (apiRes.ok) {
-        data = await apiRes.json();
-        console.log("Gemini API success:", { model });
+        activeModel = model;
+        const data = await apiRes.json();
+        const part = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+        const finishReason = data?.candidates?.[0]?.finishReason;
+        accumulatedRaw += part;
+        htmlParts.push(extractHtmlFromMarkdown(part));
+
+        console.log("Gemini API success:", { model, finishReason, chars: part.length });
+
+        if (finishReason === "MAX_TOKENS" || finishReason === "OTHER" || part.trim().endsWith("...")) {
+          while (continueCount < maxContinuations) {
+            continueCount++;
+            const continuePrompt = buildContinuationPrompt(accumulatedRaw, locale);
+            const continueRes = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: continuePrompt }] }],
+                generationConfig: { temperature: 0.75, maxOutputTokens: 8192 },
+              }),
+            });
+
+            if (!continueRes.ok) {
+              const err = await continueRes.text();
+              console.error("Gemini continue error:", { status: continueRes.status, model, detail: err });
+              break;
+            }
+
+            const continueData = await continueRes.json();
+            const continuePart = continueData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+            const continueReason = continueData?.candidates?.[0]?.finishReason;
+            accumulatedRaw += continuePart;
+            htmlParts.push(extractHtmlFromMarkdown(continuePart));
+
+            console.log("Gemini continue:", { attempt: continueCount, finishReason: continueReason, chars: continuePart.length });
+
+            if (continueReason === "STOP" || continueReason === "MAX_TOKENS") {
+              // If it still hit MAX_TOKENS we keep iterating until the limit or STOP
+            }
+
+            if (continueReason === "STOP" || continuePart.trim().length === 0) {
+              break;
+            }
+          }
+        }
+
         break;
       }
 
@@ -150,7 +198,7 @@ export async function POST(request: NextRequest) {
       if (!isRetryable) break;
     }
 
-    if (!data) {
+    if (!activeModel) {
       return NextResponse.json(
         {
           error: "Gemini API ตอบกลับผิดพลาด",
@@ -161,16 +209,8 @@ export async function POST(request: NextRequest) {
         { status: 502 }
       );
     }
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
 
-    if (!rawText) {
-      return NextResponse.json(
-        { error: "AI ส่งคืนเนื้อหาเปล่า กรุณาลองใหม่อีกครั้ง" },
-        { status: 502 }
-      );
-    }
-
-    const html = extractHtmlFromMarkdown(rawText);
+    const html = htmlParts.join("").trim();
     const subdomain = await generateSubdomain(business_name, slug);
 
     await saveGeneratedSite(subdomain, html, {
