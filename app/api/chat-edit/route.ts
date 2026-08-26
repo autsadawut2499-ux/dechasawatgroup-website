@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeneratedSite, updateGeneratedSiteHtml } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
-import { buildChatEditPrompt } from "@/lib/chatEditPrompt";
+import { buildChatEditPrompt, type ChatMessage } from "@/lib/chatEditPrompt";
 import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
 
 function getRootHost() {
@@ -17,7 +17,7 @@ function getRootHost() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { slug, message, locale = "th" } = body || {};
+    const { slug, message, history = [], locale = "th" } = body || {};
 
     if (!slug || !message) {
       return NextResponse.json(
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "ไม่พบเว็บไซต์ที่ต้องการแก้ไข" }, { status: 404 });
     }
 
-    const prompt = buildChatEditPrompt(currentHtml, message, resolvedLocale);
+    const prompt = buildChatEditPrompt(currentHtml, message, history as ChatMessage[], resolvedLocale);
     const { html, model } = await callGeminiWithAutoContinue(prompt, resolvedLocale);
 
     await updateGeneratedSiteHtml(slug, html);
