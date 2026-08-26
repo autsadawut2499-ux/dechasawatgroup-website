@@ -104,12 +104,16 @@ Return ONLY the complete HTML code enclosed in a Markdown Code Block (\`\`\`html
 The generated HTML is typically long. Write the COMPLETE code without stopping. If the response reaches the token limit before the HTML is fully finished (e.g. a tag is left open or the code is clearly incomplete), do NOT stop or summarize. Keep emitting the remaining code in the same Markdown code block until every tag is closed and the document is complete.`;
 }
 
-export function buildContinuationPrompt(continuationText: string, locale = "th"): string {
-  const tail = continuationText.slice(-4000);
-  return `You are continuing the same single-file HTML website that you just started generating. The HTML is not finished yet. Write the continuation starting exactly from the end of the following partial HTML. Do NOT repeat the beginning. Do NOT explain. Return ONLY the continuation HTML inside a Markdown code block.
+export function buildContinuationPrompt(chunkCode: string, locale = "th"): string {
+  const tail = chunkCode.slice(-2000);
+  return `คุณกำลังเขียนโค้ดเว็บไซต์หน้าเดียวและยังไม่ได้ปิดทุกแท็กให้สมบูรณ์ กรุณาเขียนโค้ดต่อจากช่วงท้ายนี้ให้จบสมบูรณ์ทันที โดยไม่ต้องพิมพ์คำอธิบายซ้ำ ไม่ต้องเริ่มต้นใหม่ ไม่ต้องทำสรุป
 
-Partial HTML so far (last part):
+ช่วงท้ายโค้ดทีต้องต่อ:
 ${tail}
 
-Continue in ${locale} language where text appears. Close all open tags and finish the document completely.`;
+กฏเหล็ก:
+- ส่งเฉพาะส่วนทีขาดหายต่อจากข้างต้น
+- ดำเนินเนื้อหาเป็นภาษา ${locale}
+- ปิดทุกแท็ก HTML ให้ครบถ้วน
+- ห้ามหยุดจนกว่าเอกสารจะสมบูรณ์`;
 }
