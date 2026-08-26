@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
 
     const prompt = buildChatEditPrompt(currentHtml, message, history as ChatMessage[], resolvedLocale);
-    const { html, model } = await callGeminiWithAutoContinue(prompt, resolvedLocale);
+    const { html, model, tokensUsed } = await callGeminiWithAutoContinue(prompt, resolvedLocale);
 
     await updateGeneratedSiteHtml(slug, html);
 
@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       html,
       model,
+      tokensUsed,
       siteUrl,
       customPathUrl,
       previewUrl,

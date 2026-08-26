@@ -42,7 +42,7 @@ export class GeminiError extends Error {
 export async function callGeminiWithAutoContinue(
   prompt: string,
   locale = "th"
-): Promise<{ html: string; model: string }> {
+): Promise<{ html: string; model: string; tokensUsed: number }> {
   if (!GEMINI_API_KEY) {
     throw new GeminiError("GEMINI_API_KEY ยังไม่ได้ตั้งค่า", 503);
   }
@@ -52,6 +52,7 @@ export async function callGeminiWithAutoContinue(
   for (const model of GEMINI_MODELS) {
     let isComplete = false;
     let html = "";
+    let tokensUsed = 0;
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
     let currentPrompt = prompt;
     let chunkCount = 0;
@@ -81,7 +82,8 @@ export async function callGeminiWithAutoContinue(
       const finishReason = data?.candidates?.[0]?.finishReason;
 
       html += extractHtmlFromMarkdown(chunkCode);
-      console.log("Gemini chunk:", { model, chunk: chunkCount, finishReason, chars: chunkCode.length });
+      tokensUsed += data?.usageMetadata?.totalTokenCount ?? 0;
+      console.log("Gemini chunk:", { model, chunk: chunkCount, finishReason, chars: chunkCode.length, tokensUsed });
 
       if (finishReason === "MAX_TOKENS" || finishReason === "OTHER" || chunkCode.trim().endsWith("...")) {
         currentPrompt = buildContinuationPrompt(chunkCode, locale);
@@ -91,7 +93,7 @@ export async function callGeminiWithAutoContinue(
     }
 
     if (isComplete) {
-      return { html: html.trim(), model };
+      return { html: html.trim(), model, tokensUsed };
     }
   }
 

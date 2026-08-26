@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       locale,
     });
 
-    const { html, model } = await callGeminiWithAutoContinue(prompt, locale);
+    const { html, model, tokensUsed } = await callGeminiWithAutoContinue(prompt, locale);
 
     const subdomain = await generateSubdomain(business_name, slug);
 
@@ -120,6 +120,7 @@ export async function POST(request: NextRequest) {
       preview_url: previewUrl,
       status: "draft",
       model,
+      tokensUsed,
     });
   } catch (err) {
     if (err instanceof GeminiError) {
