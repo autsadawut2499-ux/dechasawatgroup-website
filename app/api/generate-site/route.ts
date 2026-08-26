@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
-import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
+import {
+  addSiteTokensUsed,
+  getSiteTokens,
+  isSubdomainAvailable,
+  saveGeneratedSite,
+  setSiteTokenPlan,
+} from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
 import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
 
@@ -74,7 +80,10 @@ export async function POST(request: NextRequest) {
       customer_name,
       customer_phone,
       default_locale,
+      planId,
     } = body;
+
+    const selectedPlanId = planId || "standard";
 
     if (!business_name || !business_type || !color_theme) {
       return NextResponse.json(
@@ -108,6 +117,13 @@ export async function POST(request: NextRequest) {
       default_locale: locale,
     });
 
+    await setSiteTokenPlan(subdomain, selectedPlanId);
+    await addSiteTokensUsed(subdomain, tokensUsed);
+
+    const tokens = await getSiteTokens(subdomain);
+    const tokensRemaining =
+      tokens?.quota != null ? tokens.quota - (tokens.used || 0) : null;
+
     const rootHost = getRootHost();
     const siteUrl = `https://${subdomain}.${rootHost}`;
     const customPathUrl = `https://${rootHost}/${subdomain}`;
@@ -120,7 +136,9 @@ export async function POST(request: NextRequest) {
       preview_url: previewUrl,
       status: "draft",
       model,
+      planId: selectedPlanId,
       tokensUsed,
+      tokensRemaining,
     });
   } catch (err) {
     if (err instanceof GeminiError) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -140,6 +141,7 @@ const plans = [
 
 export default function EditorPage() {
   const { t, locale } = useI18n();
+  const searchParams = useSearchParams();
 
   const [form, setForm] = useState({
     business_name: "",
@@ -149,6 +151,7 @@ export default function EditorPage() {
     user_custom_notes: "",
     slug: "",
     default_locale: locale,
+    planId: "",
   });
   const [mode, setMode] = useState<ViewMode>("form");
   const [slug, setSlug] = useState<string>("");
@@ -169,6 +172,12 @@ export default function EditorPage() {
     const qPaywall = params.get("paywall");
     const qStatus = params.get("status");
     const qSessionId = params.get("session_id");
+
+    const selectedPlan =
+      searchParams.get("plan") ||
+      localStorage.getItem("skynine_selected_plan") ||
+      "standard";
+    setForm((f) => ({ ...f, planId: selectedPlan }));
 
     if (qSlug) {
       setSlug(qSlug);

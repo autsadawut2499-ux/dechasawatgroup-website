@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getGeneratedSite, updateGeneratedSiteHtml } from "@/lib/generatedSitesApi";
+import { addSiteTokensUsed, getGeneratedSite, getSiteTokens, updateGeneratedSiteHtml } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
 import { buildChatEditPrompt, type ChatMessage } from "@/lib/chatEditPrompt";
 import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
@@ -33,10 +33,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "ไม่พบเว็บไซต์ที่ต้องการแก้ไข" }, { status: 404 });
     }
 
+    const tokens = await getSiteTokens(slug);
+    if (tokens?.quota != null && tokens.used >= tokens.quota) {
+      return NextResponse.json(
+        {
+          error: "Token หมดแล้ว กรุณาอัปเกรดแพ็กเกจ",
+          tokensUsed: tokens.used,
+          tokensRemaining: 0,
+        },
+        { status: 402 }
+      );
+    }
+
     const prompt = buildChatEditPrompt(currentHtml, message, history as ChatMessage[], resolvedLocale);
     const { html, model, tokensUsed } = await callGeminiWithAutoContinue(prompt, resolvedLocale);
 
     await updateGeneratedSiteHtml(slug, html);
+    await addSiteTokensUsed(slug, tokensUsed);
+
+    const after = await getSiteTokens(slug);
+    const tokensRemaining =
+      after?.quota != null ? after.quota - (after.used || 0) : null;
 
     const rootHost = getRootHost();
     const siteUrl = `https://${slug}.${rootHost}`;
@@ -48,6 +65,7 @@ export async function POST(request: NextRequest) {
       html,
       model,
       tokensUsed,
+      tokensRemaining,
       siteUrl,
       customPathUrl,
       previewUrl,

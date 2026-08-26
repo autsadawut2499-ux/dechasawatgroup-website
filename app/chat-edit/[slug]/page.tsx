@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { Send, Loader2, ExternalLink, RefreshCw } from "lucide-react";
+import { Send, Loader2, ExternalLink, RefreshCw, Zap } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -21,6 +21,7 @@ export default function ChatEditPage() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tokensRemaining, setTokensRemaining] = useState<number | null>(null);
 
   useEffect(() => {
     if (!slug) return;
@@ -58,10 +59,12 @@ export default function ChatEditPage() {
       const data = await res.json();
 
       if (!res.ok) {
+        if (res.status === 402) setTokensRemaining(0);
         throw new Error(data.error || "เกิดข้อผิดพลาด");
       }
 
       setHtml(data.html);
+      setTokensRemaining(data.tokensRemaining ?? null);
       setMessages([
         ...updatedMessages,
         { role: "assistant", content: `แก้ไขเว็บเรียบร้อยแล้ว (${data.model || "AI"})` },
@@ -83,6 +86,10 @@ export default function ChatEditPage() {
     }
   };
 
+  const openPlans = () => {
+    window.location.href = "/plans";
+  };
+
   return (
     <div className="flex h-screen w-full bg-slate-50 text-slate-900">
       {/* Chat sidebar */}
@@ -90,6 +97,14 @@ export default function ChatEditPage() {
         <header className="border-b border-slate-100 p-4">
           <h1 className="text-lg font-bold text-slate-800">AI Web Builder</h1>
           <p className="text-sm text-slate-500">แชทเพื่อแก้ไขเว็บ {slug}</p>
+          {tokensRemaining !== null && (
+            <div className="mt-2 flex items-center gap-1 text-xs font-medium text-blue-600">
+              <Zap className="h-3.5 w-3.5" />
+              {tokensRemaining > 0
+                ? `Token เหลือ: ${tokensRemaining.toLocaleString()}`
+                : "Token หมดแล้ว"}
+            </div>
+          )}
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -115,6 +130,14 @@ export default function ChatEditPage() {
             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
               {error}
             </div>
+          )}
+          {tokensRemaining === 0 && (
+            <button
+              onClick={openPlans}
+              className="w-full rounded-lg bg-amber-100 py-2 text-sm font-medium text-amber-800 hover:bg-amber-200"
+            >
+              อัปเกรดแพ็กเกจเพื่อเพิ่ม Token
+            </button>
           )}
         </div>
 
