@@ -1,22 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { buildContinuationPrompt, buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
+import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
 import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
-
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL;
-const GEMINI_MODELS = GEMINI_MODEL
-  ? [GEMINI_MODEL]
-  : [
-      "gemini-3.5-flash-latest",
-      "gemini-3.5-flash",
-      "gemini-2.5-flash-latest",
-      "gemini-1.5-flash-latest",
-      "gemini-1.5-pro-latest",
-      "gemini-1.5-flash",
-      "gemini-1.5-pro",
-    ];
+import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -74,14 +61,6 @@ async function generateSubdomain(input: string, preferred?: string) {
   return subdomain;
 }
 
-function extractHtmlFromMarkdown(raw: string) {
-  const htmlMatch = raw.match(/```html\s?([\s\S]*?)```/);
-  if (htmlMatch?.[1]) return htmlMatch[1].trim();
-  const codeMatch = raw.match(/```\s?([\s\S]*?)```/);
-  if (codeMatch?.[1]) return codeMatch[1].trim();
-  return raw.trim();
-}
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -104,13 +83,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!GEMINI_API_KEY) {
-      return NextResponse.json(
-        { error: "GEMINI_API_KEY ยังไม่ได้ตั้งค่า กรุณาเพิ่มใน .env.local / Vercel ก่อนใช้งาน" },
-        { status: 503 }
-      );
-    }
-
     const locale = isSupportedLocale(default_locale) ? default_locale : "th";
 
     const prompt = buildGenerateSitePrompt({
@@ -121,66 +93,8 @@ export async function POST(request: NextRequest) {
       locale,
     });
 
-    let html = "";
-    let isComplete = false;
-    let lastError: { status: number; model: string; detail: string } | null = null;
+    const { html, model } = await callGeminiWithAutoContinue(prompt, locale);
 
-    for (const model of GEMINI_MODELS) {
-      if (isComplete) break;
-
-      html = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-      let currentPrompt = prompt;
-      let chunkCount = 0;
-      const maxChunks = 4;
-
-      while (!isComplete && chunkCount < maxChunks) {
-        chunkCount++;
-
-        const apiRes = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: currentPrompt }] }],
-            generationConfig: { temperature: 0.75, maxOutputTokens: 8192 },
-          }),
-        });
-
-        if (!apiRes.ok) {
-          const err = await apiRes.text();
-          console.error("Gemini API error:", { status: apiRes.status, model, detail: err });
-          lastError = { status: apiRes.status, model, detail: err };
-          break;
-        }
-
-        const data = await apiRes.json();
-        const chunkCode = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const finishReason = data?.candidates?.[0]?.finishReason;
-
-        html += extractHtmlFromMarkdown(chunkCode);
-        console.log("Gemini chunk:", { model, chunk: chunkCount, finishReason, chars: chunkCode.length });
-
-        if (finishReason === "MAX_TOKENS" || finishReason === "OTHER" || chunkCode.trim().endsWith("...")) {
-          currentPrompt = buildContinuationPrompt(chunkCode, locale);
-        } else {
-          isComplete = true;
-        }
-      }
-    }
-
-    if (!isComplete) {
-      return NextResponse.json(
-        {
-          error: "Gemini API ไม่สามารถสร้างเว็บให้สมบูรณ์ได้",
-          status: lastError?.status,
-          model: lastError?.model,
-          detail: lastError?.detail,
-        },
-        { status: 502 }
-      );
-    }
-
-    html = html.trim();
     const subdomain = await generateSubdomain(business_name, slug);
 
     await saveGeneratedSite(subdomain, html, {
@@ -205,8 +119,20 @@ export async function POST(request: NextRequest) {
       custom_url: customPathUrl,
       preview_url: previewUrl,
       status: "draft",
+      model,
     });
   } catch (err) {
+    if (err instanceof GeminiError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          status: err.status,
+          model: err.model,
+          detail: err.detail,
+        },
+        { status: err.status || 502 }
+      );
+    }
     const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาดไม่ทราบสาเหตุ";
     return NextResponse.json({ error: message }, { status: 500 });
   }
