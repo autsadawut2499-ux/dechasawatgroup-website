@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addSiteTokensUsed, getGeneratedSite, getSiteTokens, updateGeneratedSiteHtml } from "@/lib/generatedSitesApi";
+import { getGeneratedSite, updateGeneratedSiteHtml } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
 import { buildChatEditPrompt, type ChatMessage } from "@/lib/chatEditPrompt";
 import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
+import {
+  deductTokens,
+  getEstimatedTokensPerCall,
+  getSiteTokens,
+} from "@/lib/token-service";
 
 function getRootHost() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com";
@@ -16,8 +21,9 @@ function getRootHost() {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { slug, message, history = [], locale = "th" } = body || {};
+    const body: { slug?: string; message?: string; history?: ChatMessage[]; locale?: string } =
+      await request.json();
+    const { slug, message, history = [], locale = "th" } = body;
 
     if (!slug || !message) {
       return NextResponse.json(
@@ -34,26 +40,25 @@ export async function POST(request: NextRequest) {
     }
 
     const tokens = await getSiteTokens(slug);
-    if (tokens?.quota != null && tokens.used >= tokens.quota) {
-      return NextResponse.json(
-        {
-          error: "Token หมดแล้ว กรุณาอัปเกรดแพ็กเกจ",
-          tokensUsed: tokens.used,
-          tokensRemaining: 0,
-        },
-        { status: 402 }
-      );
+    if (tokens?.quota != null) {
+      const estimate = getEstimatedTokensPerCall();
+      if (tokens.used + estimate > tokens.quota) {
+        return NextResponse.json(
+          {
+            error: "Token ไม่พอสำหรับการแก้ไขครั้งนี้ กรุณาอัปเกรดแพ็กเกจ",
+            tokensUsed: tokens.used,
+            tokensRemaining: tokens.quota - tokens.used,
+          },
+          { status: 402 }
+        );
+      }
     }
 
-    const prompt = buildChatEditPrompt(currentHtml, message, history as ChatMessage[], resolvedLocale);
+    const prompt = buildChatEditPrompt(currentHtml, message, history, resolvedLocale);
     const { html, model, tokensUsed } = await callGeminiWithAutoContinue(prompt, resolvedLocale);
 
     await updateGeneratedSiteHtml(slug, html);
-    await addSiteTokensUsed(slug, tokensUsed);
-
-    const after = await getSiteTokens(slug);
-    const tokensRemaining =
-      after?.quota != null ? after.quota - (after.used || 0) : null;
+    const deduct = await deductTokens(slug, tokensUsed);
 
     const rootHost = getRootHost();
     const siteUrl = `https://${slug}.${rootHost}`;
@@ -65,13 +70,14 @@ export async function POST(request: NextRequest) {
       html,
       model,
       tokensUsed,
-      tokensRemaining,
+      tokensRemaining: deduct.remaining,
+      tokensQuota: deduct.quota,
       siteUrl,
       customPathUrl,
       previewUrl,
       message: "แก้ไขเว็บเรียบร้อยแล้ว",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Chat edit error:", error);
 
     if (error instanceof GeminiError) {
@@ -86,9 +92,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json(
-      { error: error.message || "เกิดข้อผิดพลาดภายในระบบ" },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "เกิดข้อผิดพลาดภายในระบบ";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

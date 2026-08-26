@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { buildGenerateSitePrompt } from "@/lib/generateSitePrompt";
-import {
-  addSiteTokensUsed,
-  getSiteTokens,
-  isSubdomainAvailable,
-  saveGeneratedSite,
-  setSiteTokenPlan,
-} from "@/lib/generatedSitesApi";
+import { isSubdomainAvailable, saveGeneratedSite } from "@/lib/generatedSitesApi";
 import { isSupportedLocale } from "@/lib/i18n";
 import { callGeminiWithAutoContinue, GeminiError } from "@/lib/gemini";
+import {
+  deductTokens,
+  getEstimatedTokensPerCall,
+  getSiteTokens,
+  setSiteTokenPlan,
+} from "@/lib/token-service";
+import { getPlanById } from "@/lib/pricing";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -93,6 +94,28 @@ export async function POST(request: NextRequest) {
     }
 
     const locale = isSupportedLocale(default_locale) ? default_locale : "th";
+    const subdomain = await generateSubdomain(business_name, slug);
+
+    const plan = getPlanById(selectedPlanId);
+    if (!plan) {
+      return NextResponse.json({ error: "ไม่พบแพ็กเกจทีเลือก" }, { status: 400 });
+    }
+
+    const existingTokens = await getSiteTokens(subdomain);
+    const quota = existingTokens?.quota ?? plan.tokens;
+    const used = existingTokens?.used ?? 0;
+    const estimate = getEstimatedTokensPerCall();
+
+    if (used + estimate > quota) {
+      return NextResponse.json(
+        {
+          error: "Token ไม่พอสำหรับการสร้างเว็บครั้งนี้ กรุณาอัปเกรดแพ็กเกจ",
+          tokensUsed: used,
+          tokensRemaining: quota - used,
+        },
+        { status: 402 }
+      );
+    }
 
     const prompt = buildGenerateSitePrompt({
       business_name,
@@ -103,8 +126,6 @@ export async function POST(request: NextRequest) {
     });
 
     const { html, model, tokensUsed } = await callGeminiWithAutoContinue(prompt, locale);
-
-    const subdomain = await generateSubdomain(business_name, slug);
 
     await saveGeneratedSite(subdomain, html, {
       business_name,
@@ -118,11 +139,8 @@ export async function POST(request: NextRequest) {
     });
 
     await setSiteTokenPlan(subdomain, selectedPlanId);
-    await addSiteTokensUsed(subdomain, tokensUsed);
-
-    const tokens = await getSiteTokens(subdomain);
-    const tokensRemaining =
-      tokens?.quota != null ? tokens.quota - (tokens.used || 0) : null;
+    const deduct = await deductTokens(subdomain, tokensUsed);
+    const tokensRemaining = deduct.remaining;
 
     const rootHost = getRootHost();
     const siteUrl = `https://${subdomain}.${rootHost}`;
@@ -139,6 +157,7 @@ export async function POST(request: NextRequest) {
       planId: selectedPlanId,
       tokensUsed,
       tokensRemaining,
+      tokensQuota: deduct.quota,
     });
   } catch (err) {
     if (err instanceof GeminiError) {

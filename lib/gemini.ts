@@ -20,6 +20,28 @@ export const DEFAULT_GENERATION_CONFIG = {
   maxOutputTokens: 8192,
 };
 
+interface GeminiPart {
+  text?: string;
+}
+
+interface GeminiContent {
+  parts?: GeminiPart[];
+}
+
+interface GeminiCandidate {
+  content?: GeminiContent;
+  finishReason?: string;
+}
+
+interface GeminiUsageMetadata {
+  totalTokenCount?: number;
+}
+
+interface GeminiResponse {
+  candidates?: GeminiCandidate[];
+  usageMetadata?: GeminiUsageMetadata;
+}
+
 export function extractHtmlFromMarkdown(raw: string) {
   const htmlMatch = raw.match(/```html\s?([\s\S]*?)```/);
   if (htmlMatch?.[1]) return htmlMatch[1].trim();
@@ -77,13 +99,12 @@ export async function callGeminiWithAutoContinue(
         break;
       }
 
-      const data = await res.json();
+      const data = (await res.json()) as GeminiResponse;
       const chunkCode = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
       const finishReason = data?.candidates?.[0]?.finishReason;
 
       html += extractHtmlFromMarkdown(chunkCode);
       tokensUsed += data?.usageMetadata?.totalTokenCount ?? 0;
-      console.log("Gemini chunk:", { model, chunk: chunkCount, finishReason, chars: chunkCode.length, tokensUsed });
 
       if (finishReason === "MAX_TOKENS" || finishReason === "OTHER" || chunkCode.trim().endsWith("...")) {
         currentPrompt = buildContinuationPrompt(chunkCode, locale);

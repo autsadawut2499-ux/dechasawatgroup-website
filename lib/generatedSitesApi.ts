@@ -2,7 +2,6 @@ import { promises as fs } from "fs";
 import path from "path";
 import { supabase } from "@/lib/supabaseClient";
 import { publishSiteToMarketplace, updateMarketplaceListing } from "@/lib/marketplaceApi";
-import { getPlanById } from "@/lib/pricing";
 
 const SITES_DIR = path.join(process.cwd(), "private", "generated-sites");
 
@@ -317,52 +316,4 @@ export async function fetchPublishedGeneratedSites(): Promise<
   }));
 }
 
-export async function getSiteTokens(
-  slug: string
-): Promise<{ quota: number | null; used: number } | null> {
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("generated_sites")
-    .select("tokens_quota, tokens_used")
-    .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
-    .single();
-  if (error) {
-    console.error("getSiteTokens error:", error.message);
-    return null;
-  }
-  return { quota: data?.tokens_quota ?? null, used: data?.tokens_used ?? 0 };
-}
 
-export async function setSiteTokenPlan(slug: string, planId: string) {
-  if (!supabase) return;
-  const plan = getPlanById(planId);
-  if (!plan) throw new Error("ไม่พบแพ็กเกจทีเลือก");
-
-  const { data: existing } = await supabase
-    .from("generated_sites")
-    .select("tokens_quota")
-    .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
-    .single();
-
-  const quota = existing?.tokens_quota ?? plan.tokens;
-  const { error } = await supabase
-    .from("generated_sites")
-    .update({ plan: planId, tokens_quota: quota })
-    .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
-
-  if (error) throw new Error(error.message);
-}
-
-export async function addSiteTokensUsed(slug: string, amount: number) {
-  if (!supabase) return;
-  const current = await getSiteTokens(slug);
-  if (!current) return;
-
-  const next = (current.used || 0) + amount;
-  const { error } = await supabase
-    .from("generated_sites")
-    .update({ tokens_used: next })
-    .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
-
-  if (error) throw new Error(error.message);
-}
