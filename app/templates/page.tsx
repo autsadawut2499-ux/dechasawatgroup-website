@@ -11,6 +11,7 @@ import {
   Loader2,
   Search,
   X,
+  XCircle,
   ExternalLink,
   Copy,
   Check,
@@ -35,6 +36,8 @@ export default function TemplatesPage() {
   const [activeCategory, setActiveCategory] = useState("ทั้งหมด");
   const [search, setSearch] = useState("");
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Template | null>(null);
   const [cloneForm, setCloneForm] = useState({
     business_name: "",
@@ -119,19 +122,41 @@ export default function TemplatesPage() {
   });
 
   const openPreview = async (template: Template) => {
+    setSelected(template);
+    setPreviewHtml(null);
+    setPreviewError(null);
+    setPreviewLoading(true);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
     try {
-      const res = await fetch(`/api/templates/${template.id}`);
+      const res = await fetch(`/api/templates/${template.id}`, { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `โหลดไม่สำเร็จ (${res.status})`);
+      }
+
       const data = await res.json();
-      setPreviewHtml(data.template?.html ?? null);
-      setSelected(template);
-    } catch {
+      if (!data.template?.html) {
+        throw new Error("เทมเพลตนี้ยังไม่มี HTML สำหรับตัวอย่าง");
+      }
+      setPreviewHtml(data.template.html);
+    } catch (err) {
+      console.error("Preview load failed:", err);
+      setPreviewError(err instanceof Error ? err.message : "ไม่สามารถโหลดตัวอย่างได้");
       setPreviewHtml(null);
-      setSelected(template);
+    } finally {
+      setPreviewLoading(false);
     }
   };
 
   const closePreview = () => {
     setPreviewHtml(null);
+    setPreviewLoading(false);
+    setPreviewError(null);
     setSelected(null);
     setCloneResult(null);
     setError(null);
@@ -282,16 +307,29 @@ export default function TemplatesPage() {
 
             <div className="grid max-h-[90vh] lg:grid-cols-3">
               <div className="h-[50vh] bg-[#050A1C] p-4 lg:col-span-2 lg:h-[90vh]">
-                {previewHtml ? (
+                {previewLoading ? (
+                  <div className="flex h-full flex-col items-center justify-center text-white/40">
+                    <Loader2 className="mb-2 h-8 w-8 animate-spin" />
+                    กำลังโหลดตัวอย่าง...
+                  </div>
+                ) : previewError ? (
+                  <div className="flex h-full flex-col items-center justify-center px-6 text-center text-red-200">
+                    <XCircle className="mb-2 h-10 w-10" />
+                    <p>{previewError}</p>
+                    <p className="mt-2 text-sm text-white/40">กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน</p>
+                  </div>
+                ) : previewHtml ? (
                   <iframe
                     title={selected.title}
                     srcDoc={previewHtml}
                     className="h-full w-full rounded-2xl"
                     sandbox="allow-scripts allow-same-origin"
+                    onLoad={() => setPreviewLoading(false)}
+                    onError={() => setPreviewError("ไม่สามารถแสดงตัวอย่างได้")}
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-white/40">
-                    กำลังโหลดตัวอย่าง...
+                    ไม่สามารถโหลดตัวอย่างได้
                   </div>
                 )}
               </div>
