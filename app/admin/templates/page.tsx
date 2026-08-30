@@ -207,16 +207,6 @@ export default function AdminTemplatesPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink-soft">ราคา (THB)</label>
-            <input
-              type="number"
-              min={0}
-              value={newTemplate.price}
-              onChange={(e) => setNewTemplate({ ...newTemplate, price: Number(e.target.value) })}
-              className="w-full rounded-lg border border-ink/10 bg-surface-off px-3 py-2 text-sm text-ink outline-none focus:border-brand-blue"
-            />
-          </div>
-          <div>
             <label className="mb-1 block text-sm font-medium text-ink-soft">สถานะ</label>
             <select
               value={newTemplate.status}
@@ -319,8 +309,7 @@ export default function AdminTemplatesPage() {
               <div className="mt-4 space-y-1">
                 <h3 className="font-semibold text-ink">{t.title}</h3>
                 <p className="text-xs text-ink-soft">
-                  {t.category || "ไม่มีหมวดหมู่"} · {t.status} · {t.is_public ? "Public" : "Private"} ·{" "}
-                  {t.price > 0 ? `฿${t.price}` : "ฟรี"}
+                  {t.category || "ไม่มีหมวดหมู่"} · {t.status} · {t.is_public ? "Public" : "Private"}
                 </p>
               </div>
 

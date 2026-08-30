@@ -15,7 +15,6 @@ import {
   Copy,
   Check,
   Monitor,
-  CreditCard,
 } from "lucide-react";
 
 type Template = {
@@ -141,37 +140,9 @@ export default function TemplatesPage() {
 
   const handleClone = async () => {
     if (!selected) return;
-    setCloning(true);
     setError(null);
     setCloneResult(null);
-
-    try {
-      if (selected.price > 0) {
-        const res = await fetch(`/api/templates/${selected.id}/checkout`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            subdomain: cloneForm.slug,
-            business_name: cloneForm.business_name,
-            customer_phone: cloneForm.customer_phone,
-            default_locale: "th",
-          }),
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "การสร้างการชำระเงินล้มเหลว");
-        if (data.url) {
-          window.location.href = data.url;
-          return;
-        }
-      } else {
-        await cloneFreeTemplate();
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "การคัดลอกเทมเพลตล้มเหลว");
-    } finally {
-      setCloning(false);
-    }
+    await cloneFreeTemplate();
   };
 
   const cloneFreeTemplate = async () => {
@@ -284,9 +255,6 @@ export default function TemplatesPage() {
                       <p className="mt-1 line-clamp-2 text-sm text-white/60">{t.description}</p>
                     )}
                     <div className="mt-4 flex items-center justify-between">
-                      <span className="text-lg font-bold text-brand-blue-light">
-                        {t.price > 0 ? `฿${t.price}` : "ฟรี"}
-                      </span>
                       <Button size="sm" onClick={() => openPreview(t)}>
                         <ExternalLink className="h-4 w-4" />
                         ดูตัวอย่าง
@@ -388,12 +356,10 @@ export default function TemplatesPage() {
                     >
                       {cloning ? (
                         <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : selected.price > 0 ? (
-                        <CreditCard className="h-5 w-5" />
                       ) : (
                         <Copy className="h-5 w-5" />
                       )}
-                      {selected.price > 0 ? `ชำระเงินและใช้เทมเพลต (฿${selected.price})` : "ใช้เทมเพลตนี้"}
+                      ใช้เทมเพลตนี้
                     </Button>
 
                     {error && <p className="text-sm text-red-300">{error}</p>}
