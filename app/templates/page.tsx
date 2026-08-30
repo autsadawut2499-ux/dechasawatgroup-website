@@ -51,12 +51,12 @@ export default function TemplatesPage() {
 
   return (
     <>
-      <Navbar theme="dark" forceSolid />
-      <main className="min-h-screen bg-[#050A1C] px-6 py-32 text-white">
+      <Navbar theme="light" forceSolid />
+      <main className="min-h-screen bg-slate-50 px-6 py-32 text-ink">
         <Container className="max-w-7xl">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">เทมเพลตเว็บไซต์</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-white/60">
+            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">เทมเพลตเว็บไซต์</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-ink-soft">
               เลือกแบบเว็บไซต์สำเร็จรูปทีออกแบบมาแล้ว
             </p>
           </div>
@@ -70,8 +70,8 @@ export default function TemplatesPage() {
                   className={cn(
                     "rounded-full border px-4 py-2 text-sm font-medium transition-all",
                     activeCategory === cat
-                      ? "border-brand-blue-light bg-brand-blue-light/20 text-white"
-                      : "border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]"
+                      ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
+                      : "border-ink/10 bg-white text-ink-soft hover:border-brand-blue/30 hover:text-brand-blue"
                   )}
                 >
                   {cat}
@@ -80,30 +80,30 @@ export default function TemplatesPage() {
             </div>
 
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ค้นหาเทมเพลต..."
-                className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-2.5 pl-10 pr-4 text-white placeholder-white/30 outline-none transition-colors focus:border-brand-blue-light md:w-72"
+                className="w-full rounded-xl border border-ink/10 bg-white py-2.5 pl-10 pr-4 text-ink placeholder-ink-faint outline-none transition-colors focus:border-brand-blue md:w-72"
               />
             </div>
           </div>
 
           {loading ? (
             <div className="mt-16 flex justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-brand-blue-light" />
+              <Loader2 className="h-8 w-8 animate-spin text-brand-blue" />
             </div>
           ) : error && !templates.length ? (
-            <p className="mt-16 text-center text-red-300">{error}</p>
+            <p className="mt-16 text-center text-red-500">{error}</p>
           ) : (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((t) => (
                 <div
                   key={t.id}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-lg transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03] hover:border-brand-blue-light/40 hover:bg-white/[0.08] hover:shadow-2xl active:scale-[0.98]"
+                  className="group overflow-hidden rounded-2xl border border-ink/5 bg-white p-0 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03] hover:border-brand-blue/20 hover:shadow-card active:scale-[0.98]"
                 >
-                  <div className="relative h-44 w-full bg-gradient-to-br from-slate-800 to-slate-900">
+                  <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                     {t.thumbnail_url ? (
                       <img
                         src={t.thumbnail_url}
@@ -115,7 +115,7 @@ export default function TemplatesPage() {
                         }}
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-white/30">
+                      <div className="flex h-full items-center justify-center text-ink-faint">
                         <Monitor className="h-10 w-10" />
                       </div>
                     )}
@@ -125,9 +125,9 @@ export default function TemplatesPage() {
                   </div>
 
                   <div className="p-5">
-                    <h3 className="font-semibold text-white">{t.title}</h3>
+                    <h3 className="font-semibold text-ink">{t.title}</h3>
                     {t.description && (
-                      <p className="mt-1 line-clamp-2 text-sm text-white/60">{t.description}</p>
+                      <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{t.description}</p>
                     )}
                     <div className="mt-4 flex items-center justify-end">
                       <button
@@ -145,26 +145,26 @@ export default function TemplatesPage() {
           )}
         </Container>
       </main>
-      <Footer theme="dark" />
+      <Footer theme="light" />
 
       {/* Preview Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-[#0B1221] p-6 shadow-2xl lg:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-ink/10 bg-white p-6 shadow-glow lg:p-8">
             <button
               onClick={closePreview}
-              className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-white/70 transition-colors hover:bg-white/20"
+              className="absolute right-4 top-4 z-10 rounded-full bg-ink/5 p-2 text-ink-soft transition-colors hover:bg-ink/10"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <h2 className="mb-4 text-2xl font-bold text-white">{selected.title}</h2>
+            <h2 className="mb-4 text-2xl font-bold text-ink">{selected.title}</h2>
 
             {selected.description && (
-              <p className="mb-6 text-white/60">{selected.description}</p>
+              <p className="mb-6 text-ink-soft">{selected.description}</p>
             )}
 
-            <div className="relative w-full overflow-hidden rounded-2xl bg-slate-800" style={{ aspectRatio: "16/9" }}>
+            <div className="relative w-full overflow-hidden rounded-2xl border border-ink/10 bg-slate-50" style={{ aspectRatio: "16/9" }}>
               {selected.thumbnail_url ? (
                 <img
                   src={selected.thumbnail_url}
@@ -175,7 +175,7 @@ export default function TemplatesPage() {
                   }}
                 />
               ) : (
-                <div className="flex h-full items-center justify-center text-white/30">
+                <div className="flex h-full items-center justify-center text-ink-faint">
                   <Monitor className="h-16 w-16" />
                 </div>
               )}
@@ -193,7 +193,7 @@ export default function TemplatesPage() {
                   "flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition",
                   lineUrl
                     ? "bg-[#06C755] hover:bg-[#05a84a]"
-                    : "cursor-not-allowed bg-white/10 text-white/40"
+                    : "cursor-not-allowed bg-ink/20 text-white/60"
                 )}
               >
                 <MessageCircle className="h-4 w-4" />
@@ -201,7 +201,7 @@ export default function TemplatesPage() {
               </a>
               <button
                 onClick={closePreview}
-                className="rounded-xl border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
+                className="rounded-xl border border-ink/10 bg-surface-off px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-ink/5"
               >
                 ปิด
               </button>
