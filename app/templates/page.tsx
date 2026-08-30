@@ -1,22 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { Loader2, Search, X, ExternalLink, Monitor } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
-import {
-  Loader2,
-  Search,
-  X,
-  XCircle,
-  ExternalLink,
-  Copy,
-  Check,
-  Monitor,
-} from "lucide-react";
 
 type Template = {
   id: string;
@@ -24,7 +13,6 @@ type Template = {
   description: string | null;
   category: string | null;
   thumbnail_url: string | null;
-  price: number;
   status: string;
 };
 
@@ -35,25 +23,8 @@ export default function TemplatesPage() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("ทั้งหมด");
   const [search, setSearch] = useState("");
-  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Template | null>(null);
-  const [cloneForm, setCloneForm] = useState({
-    business_name: "",
-    customer_phone: "",
-    slug: "",
-  });
-  const [cloning, setCloning] = useState(false);
-  const [cloneResult, setCloneResult] = useState<{ url: string; preview_url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const searchParams = useSearchParams();
-  const router = useRouter();
-
-  const urlSessionId = searchParams.get("session_id");
-  const urlTemplateId = searchParams.get("template_id");
-  const isCanceled = searchParams.get("canceled") === "1";
 
   useEffect(() => {
     fetch("/api/templates")
@@ -65,53 +36,6 @@ export default function TemplatesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    if (!templates.length) return;
-
-    if (isCanceled) {
-      setError("การชำระเงินถูกยกเลิก กรุณาลองใหม่อีกครั้ง");
-      router.replace("/templates", { scroll: false });
-    }
-
-    if (urlSessionId && urlTemplateId) {
-      const template = templates.find((t) => t.id === urlTemplateId);
-      if (template) {
-        openPreview(template).then(() => {
-          autoCloneAfterPayment(template, urlSessionId);
-        });
-      }
-    } else if (urlTemplateId) {
-      const template = templates.find((t) => t.id === urlTemplateId);
-      if (template) {
-        openPreview(template);
-      }
-    }
-  }, [urlSessionId, urlTemplateId, isCanceled, templates]);
-
-  const autoCloneAfterPayment = async (template: Template, sessionId: string) => {
-    setCloning(true);
-    setError(null);
-    setCloneResult(null);
-
-    try {
-      const res = await fetch(`/api/templates/${template.id}/clone`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "การคัดลอกเทมเพลตล้มเหลว");
-
-      setCloneResult(data);
-      router.replace("/templates", { scroll: false });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "การคัดลอกเทมเพลตล้มเหลว");
-    } finally {
-      setCloning(false);
-    }
-  };
-
   const filtered = templates.filter((t) => {
     const inCategory = activeCategory === "ทั้งหมด" || t.category === activeCategory;
     const inSearch =
@@ -121,83 +45,7 @@ export default function TemplatesPage() {
     return inCategory && inSearch;
   });
 
-  const openPreview = async (template: Template) => {
-    setSelected(template);
-    setPreviewHtml(null);
-    setPreviewError(null);
-    setPreviewLoading(true);
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const res = await fetch(`/api/templates/${template.id}`, { signal: controller.signal });
-      clearTimeout(timeout);
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || `โหลดไม่สำเร็จ (${res.status})`);
-      }
-
-      const data = await res.json();
-      if (!data.template?.html) {
-        throw new Error("เทมเพลตนี้ยังไม่มี HTML สำหรับตัวอย่าง");
-      }
-      setPreviewHtml(data.template.html);
-    } catch (err) {
-      console.error("Preview load failed:", err);
-      setPreviewError(err instanceof Error ? err.message : "ไม่สามารถโหลดตัวอย่างได้");
-      setPreviewHtml(null);
-    } finally {
-      setPreviewLoading(false);
-    }
-  };
-
-  const closePreview = () => {
-    setPreviewHtml(null);
-    setPreviewLoading(false);
-    setPreviewError(null);
-    setSelected(null);
-    setCloneResult(null);
-    setError(null);
-    setCloneForm({ business_name: "", customer_phone: "", slug: "" });
-  };
-
-  const handleClone = async () => {
-    if (!selected) return;
-    setError(null);
-    setCloneResult(null);
-    await cloneFreeTemplate();
-  };
-
-  const cloneFreeTemplate = async () => {
-    if (!selected) return;
-    setCloning(true);
-    setError(null);
-    setCloneResult(null);
-
-    try {
-      const res = await fetch(`/api/templates/${selected.id}/clone`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subdomain: cloneForm.slug,
-          business_name: cloneForm.business_name,
-          customer_phone: cloneForm.customer_phone,
-          default_locale: "th",
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "การคัดลอกเทมเพลตล้มเหลว");
-
-      setCloneResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "การคัดลอกเทมเพลตล้มเหลว");
-    } finally {
-      setCloning(false);
-    }
-  };
+  const closePreview = () => setSelected(null);
 
   return (
     <>
@@ -207,7 +55,7 @@ export default function TemplatesPage() {
           <div className="text-center">
             <h1 className="text-3xl font-extrabold text-white sm:text-4xl">เทมเพลตเว็บไซต์</h1>
             <p className="mx-auto mt-4 max-w-2xl text-white/60">
-              เลือกแบบเว็บไซต์สำเร็จรูปทีออกแบบมาแล้ว แล้วปรับแต่งเป้นของคุณได้ทันที
+              เลือกแบบเว็บไซต์สำเร็จรูปทีออกแบบมาแล้ว
             </p>
           </div>
 
@@ -253,7 +101,7 @@ export default function TemplatesPage() {
                   key={t.id}
                   className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-all hover:border-brand-blue-light/30 hover:bg-white/[0.06]"
                 >
-                  <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900">
+                  <div className="relative h-44 w-full bg-gradient-to-br from-slate-800 to-slate-900">
                     {t.thumbnail_url ? (
                       <img
                         src={t.thumbnail_url}
@@ -279,11 +127,14 @@ export default function TemplatesPage() {
                     {t.description && (
                       <p className="mt-1 line-clamp-2 text-sm text-white/60">{t.description}</p>
                     )}
-                    <div className="mt-4 flex items-center justify-between">
-                      <Button size="sm" onClick={() => openPreview(t)}>
+                    <div className="mt-4 flex items-center justify-end">
+                      <button
+                        onClick={() => setSelected(t)}
+                        className="flex items-center gap-1 rounded-xl bg-brand-gradient px-4 py-2 text-sm font-semibold text-white shadow-card"
+                      >
                         <ExternalLink className="h-4 w-4" />
                         ดูตัวอย่าง
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -294,10 +145,10 @@ export default function TemplatesPage() {
       </main>
       <Footer theme="dark" />
 
-      {/* Preview & Clone Modal */}
+      {/* Preview Modal */}
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-[#0B1221] shadow-2xl">
+          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-[#0B1221] p-6 shadow-2xl lg:p-8">
             <button
               onClick={closePreview}
               className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-white/70 transition-colors hover:bg-white/20"
@@ -305,105 +156,36 @@ export default function TemplatesPage() {
               <X className="h-5 w-5" />
             </button>
 
-            <div className="grid max-h-[90vh] lg:grid-cols-3">
-              <div className="h-[50vh] bg-[#050A1C] p-4 lg:col-span-2 lg:h-[90vh]">
-                {previewLoading ? (
-                  <div className="flex h-full flex-col items-center justify-center text-white/40">
-                    <Loader2 className="mb-2 h-8 w-8 animate-spin" />
-                    กำลังโหลดตัวอย่าง...
-                  </div>
-                ) : previewError ? (
-                  <div className="flex h-full flex-col items-center justify-center px-6 text-center text-red-200">
-                    <XCircle className="mb-2 h-10 w-10" />
-                    <p>{previewError}</p>
-                    <p className="mt-2 text-sm text-white/40">กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน</p>
-                  </div>
-                ) : previewHtml ? (
-                  <iframe
-                    title={selected.title}
-                    srcDoc={previewHtml}
-                    className="h-full w-full rounded-2xl"
-                    sandbox="allow-scripts allow-same-origin"
-                    onLoad={() => setPreviewLoading(false)}
-                    onError={() => setPreviewError("ไม่สามารถแสดงตัวอย่างได้")}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-white/40">
-                    ไม่สามารถโหลดตัวอย่างได้
-                  </div>
-                )}
-              </div>
+            <h2 className="mb-4 text-2xl font-bold text-white">{selected.title}</h2>
 
-              <div className="border-t border-white/10 p-6 lg:border-t-0 lg:border-l lg:p-8">
-                <h2 className="text-2xl font-bold text-white">{selected.title}</h2>
-                {selected.description && (
-                  <p className="mt-2 text-white/60">{selected.description}</p>
-                )}
+            {selected.description && (
+              <p className="mb-6 text-white/60">{selected.description}</p>
+            )}
 
-                {cloneResult ? (
-                  <div className="mt-6 space-y-4">
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-200">
-                      <Check className="mb-2 h-5 w-5" />
-                      สร้างเว็บไซต์จากเทมเพลตสำเร็จแล้ว
-                    </div>
-                    <a
-                      href={cloneResult.preview_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block w-full rounded-xl bg-brand-gradient py-3 text-center font-semibold text-white"
-                    >
-                      ดู Preview
-                    </a>
-                  </div>
-                ) : (
-                  <div className="mt-6 space-y-4">
-                    <div>
-                      <label className="mb-1 block text-sm text-white/80">ชื่อแบรนด์ / ธุรกิจ</label>
-                      <input
-                        value={cloneForm.business_name}
-                        onChange={(e) => setCloneForm({ ...cloneForm, business_name: e.target.value })}
-                        className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white outline-none focus:border-brand-blue-light"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-sm text-white/80">เบอร์โทร (ใช้เป้นรหัสผ่านแอดมิน)</label>
-                      <input
-                        value={cloneForm.customer_phone}
-                        onChange={(e) => setCloneForm({ ...cloneForm, customer_phone: e.target.value })}
-                        className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-white outline-none focus:border-brand-blue-light"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-sm text-white/80">URL ที่ต้องการ (skynine.com/...)</label>
-                      <div className="flex overflow-hidden rounded-xl border border-white/10 bg-white/[0.05]">
-                        <span className="shrink-0 px-4 py-3 text-sm text-white/60">skynine.com/</span>
-                        <input
-                          value={cloneForm.slug}
-                          onChange={(e) => setCloneForm({ ...cloneForm, slug: e.target.value })}
-                          placeholder="mybrand"
-                          className="w-full bg-transparent px-4 py-3 text-white placeholder-white/30 outline-none"
-                        />
-                      </div>
-                    </div>
+            <div className="relative w-full overflow-hidden rounded-2xl bg-slate-800" style={{ aspectRatio: "16/9" }}>
+              {selected.thumbnail_url ? (
+                <img
+                  src={selected.thumbnail_url}
+                  alt={selected.title}
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = "none";
+                  }}
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-white/30">
+                  <Monitor className="h-16 w-16" />
+                </div>
+              )}
+            </div>
 
-                    <Button
-                      onClick={handleClone}
-                      disabled={cloning}
-                      size="lg"
-                      className="w-full"
-                    >
-                      {cloning ? (
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : (
-                        <Copy className="h-5 w-5" />
-                      )}
-                      ใช้เทมเพลตนี้
-                    </Button>
-
-                    {error && <p className="text-sm text-red-300">{error}</p>}
-                  </div>
-                )}
-              </div>
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={closePreview}
+                className="rounded-xl border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                ปิด
+              </button>
             </div>
           </div>
         </div>

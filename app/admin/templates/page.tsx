@@ -11,6 +11,7 @@ interface Template {
   price: number;
   status: string;
   is_public: boolean;
+  description: string | null;
 }
 
 const CATEGORIES = ["ร้านอาหาร", "บริการ", "อีคอมเมิร์ซ", "พอร์ตโฟลิโอ", "อื่นๆ"];
@@ -38,6 +39,7 @@ export default function AdminTemplatesPage() {
   const [newMessage, setNewMessage] = useState<string | null>(null);
 
   const loadTemplates = () => {
+    setLoading(true);
     fetch("/api/admin/templates")
       .then(async (res) => {
         const data = await res.json();
@@ -168,9 +170,7 @@ export default function AdminTemplatesPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-ink">จัดการเทมเพลต</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          สร้างเทมเพลตใหม่และอัปโหลด Thumbnail สำหรับเทมเพลตแต่ละอัน
-        </p>
+        <p className="mt-1 text-sm text-ink-soft">สร้างเทมเพลตและอัปโหลดภาพ Thumbnail</p>
       </div>
 
       <form
@@ -181,7 +181,7 @@ export default function AdminTemplatesPage() {
           <Plus className="h-5 w-5" />
           เพิ่มเทมเพลตใหม่
         </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-ink-soft">ชื่อเทมเพลต</label>
             <input
@@ -217,7 +217,7 @@ export default function AdminTemplatesPage() {
               <option value="published">Published</option>
             </select>
           </div>
-          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+          <div className="flex items-center gap-2">
             <input
               type="checkbox"
               id="is_public"
@@ -229,7 +229,7 @@ export default function AdminTemplatesPage() {
               แสดงต่อสาธารณะ
             </label>
           </div>
-          <div className="sm:col-span-2 lg:col-span-3">
+          <div className="sm:col-span-2">
             <label className="mb-1 block text-sm font-medium text-ink-soft">คำอธิบาย</label>
             <textarea
               value={newTemplate.description}
