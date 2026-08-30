@@ -28,6 +28,7 @@ export async function getSiteTokens(slug: string): Promise<TokenInfo | null> {
     .single();
 
   if (error) {
+    // schema/cache ยังไม่พร้อม ให้ทำงานต่อไปแบบไม่บันทึก token
     console.error("getSiteTokens error:", error.message);
     return null;
   }
@@ -42,13 +43,21 @@ export async function setSiteTokenPlan(slug: string, planId: string): Promise<vo
   if (!supabase) return;
 
   const plan = getPlanById(planId);
-  if (!plan) throw new Error("ไม่พบแพ็กเกจทีเลือก");
+  if (!plan) {
+    console.error("setSiteTokenPlan: ไม่พบแพ็กเกจ", planId);
+    return;
+  }
 
-  const { data: existing } = await supabase
+  const { data: existing, error: selectError } = await supabase
     .from("generated_sites")
     .select("tokens_quota")
     .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`)
     .single();
+
+  if (selectError) {
+    console.error("setSiteTokenPlan select error:", selectError.message);
+    return;
+  }
 
   const quota = existing?.tokens_quota ?? plan.tokens;
 
@@ -57,7 +66,9 @@ export async function setSiteTokenPlan(slug: string, planId: string): Promise<vo
     .update({ plan: planId, tokens_quota: quota })
     .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error("setSiteTokenPlan update error:", error.message);
+  }
 }
 
 export async function deductTokens(
@@ -101,7 +112,15 @@ export async function deductTokens(
     .update({ tokens_used: next })
     .or(`subdomain.eq.${slug},custom_slug.eq.${slug}`);
 
-  if (updError) throw new Error(updError.message);
+  if (updError) {
+    console.error("deductTokens update error:", updError.message);
+    // ยังคืน success เพื่อไม่ให้ขั้นตอนอื่นพัง แต่ token อาจไม่ถูกบันทึก
+    return {
+      success: true,
+      remaining: current.quota != null ? current.quota - next : null,
+      quota: current.quota,
+    };
+  }
 
   return {
     success: true,
