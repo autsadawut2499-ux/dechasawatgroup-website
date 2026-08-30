@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
@@ -258,14 +257,16 @@ export default function TemplatesPage() {
                   key={t.id}
                   className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-all hover:border-brand-blue-light/30 hover:bg-white/[0.06]"
                 >
-                  <div className="relative h-44 w-full bg-gradient-to-br from-slate-800 to-slate-900">
+                  <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900">
                     {t.thumbnail_url ? (
-                      <Image
+                      <img
                         src={t.thumbnail_url}
                         alt={t.title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-white/30">
