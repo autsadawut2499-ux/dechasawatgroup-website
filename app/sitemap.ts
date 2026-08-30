@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { fetchPublishedBlogPosts } from "@/lib/blogApi";
-import { fetchPublishedStoreProducts } from "@/lib/storeApi";
 import { fetchPublishedGeneratedSites } from "@/lib/generatedSitesApi";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 
@@ -10,8 +9,8 @@ import { isSupabaseConfigured } from "@/lib/supabaseClient";
  *
  * Covers every crawlable public surface on this site:
  * - Static: homepage + in-page sections linked from the nav (บริการ / ราคา / ผลงาน / ติดต่อเรา)
- * - Static: blog index + digital store
- * - Dynamic: every published blog post, store product and generated customer site
+ * - Static: blog index + templates
+ * - Dynamic: every published blog post and generated customer site
  *
  * Admin, editor, preview and API routes are intentionally excluded.
  */
@@ -46,15 +45,6 @@ async function getPublishedBlogPosts() {
   }
 }
 
-async function getPublishedStoreProducts() {
-  if (!isSupabaseConfigured) return [];
-  try {
-    return await fetchPublishedStoreProducts();
-  } catch {
-    return [];
-  }
-}
-
 async function getPublishedGeneratedSites() {
   if (!isSupabaseConfigured) return [];
   try {
@@ -65,9 +55,8 @@ async function getPublishedGeneratedSites() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, storeProducts, generatedSites] = await Promise.all([
+  const [posts, generatedSites] = await Promise.all([
     getPublishedBlogPosts(),
-    getPublishedStoreProducts(),
     getPublishedGeneratedSites(),
   ]);
   const now = new Date();
@@ -100,12 +89,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: absoluteUrl("/store"),
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
       url: absoluteUrl("/legal"),
       lastModified: now,
       changeFrequency: "yearly",
@@ -132,13 +115,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const storeEntries: MetadataRoute.Sitemap = storeProducts.map((product) => ({
-    url: absoluteUrl(`/store/${product.slug}`),
-    lastModified: new Date(product.updatedAt || product.createdAt),
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
-
   const generatedSiteEntries: MetadataRoute.Sitemap = generatedSites.map((site) => ({
     url: absoluteUrl(`/site/${site.subdomain}`),
     lastModified: new Date(site.updatedAt),
@@ -146,5 +122,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...blogEntries, ...storeEntries, ...generatedSiteEntries];
+  return [...staticEntries, ...blogEntries, ...generatedSiteEntries];
 }

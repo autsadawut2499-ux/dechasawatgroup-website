@@ -10,9 +10,9 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** Wider panel for long admin forms (e.g. Digital Store product editor). */
+  /** Wider panel for long admin forms. */
   size?: "md" | "lg";
-  /** Dark panel for Digital Store checkout. */
+  /** Dark panel for contrast on dark backgrounds. */
   tone?: "light" | "dark";
 }
 

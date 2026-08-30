@@ -6,7 +6,7 @@ import type { NavLink, SiteContent, SiteSettingsData } from "./types";
  * default menu items (by id) so shipping a new link in defaultData shows up
  * even when an older navbar blob is already stored in Supabase/localStorage.
  */
-const REMOVED_NAV_IDS = new Set(["nav_digital_warehouse"]);
+const REMOVED_NAV_IDS = new Set(["nav_digital_warehouse", "nav_digital_store"]);
 
 function isRetiredNavLink(link: NavLink) {
   if (REMOVED_NAV_IDS.has(link.id)) return true;

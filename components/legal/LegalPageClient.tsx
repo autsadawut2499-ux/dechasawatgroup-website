@@ -115,10 +115,6 @@ export function LegalPageClient() {
             มีคำถามเกี่ยวกับสิทธิ์การใช้งานหรือไฟล์ที่ได้รับ?{" "}
             <Link href="/#contact" className="font-semibold text-brand-blue hover:underline">
               ติดต่อทีมงาน
-            </Link>{" "}
-            หรือเลือกสินค้าจาก{" "}
-            <Link href="/store" className="font-semibold text-brand-blue hover:underline">
-              คลังสินค้าดิจิตอล
             </Link>
           </div>
         </Container>

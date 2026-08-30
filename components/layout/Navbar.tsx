@@ -17,7 +17,7 @@ interface NavbarProps {
    * white-on-white (invisible) until the user scrolls past 24px.
    */
   forceSolid?: boolean;
-  /** Dark chrome for Digital Store pages. */
+  /** Dark chrome for pages with dark backgrounds. */
   theme?: "light" | "dark";
 }
 

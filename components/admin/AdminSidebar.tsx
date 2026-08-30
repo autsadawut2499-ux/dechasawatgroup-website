@@ -11,7 +11,6 @@ import {
   Sparkles,
   ExternalLink,
   PanelsTopLeft,
-  Store,
   Image,
 } from "lucide-react";
 import { logoutAdmin } from "@/lib/auth";
@@ -21,7 +20,6 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/admin", label: "ภาพรวม", icon: LayoutDashboard },
   { href: "/admin/content", label: "จัดการเนื้อหา & การ์ด", icon: PanelsTopLeft },
-  { href: "/admin/store", label: "Digital Store", icon: Store },
   { href: "/admin/templates", label: "เทมเพลต", icon: Image },
   { href: "/admin/layout-customizer", label: "ปรับแต่งเลย์เอาต์", icon: LayoutTemplate },
   { href: "/admin/messages", label: "ข้อความติดต่อ", icon: MessageSquareText },
