@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Search, X, ExternalLink, Monitor } from "lucide-react";
+import { Loader2, Search, X, ExternalLink, Monitor, MessageCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
+import { useSiteStore } from "@/store/useSiteStore";
 
 type Template = {
   id: string;
@@ -25,6 +26,7 @@ export default function TemplatesPage() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Template | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lineUrl = useSiteStore((state) => state.content.floatingContact.lineUrl);
 
   useEffect(() => {
     fetch("/api/templates")
@@ -95,11 +97,11 @@ export default function TemplatesPage() {
           ) : error && !templates.length ? (
             <p className="mt-16 text-center text-red-300">{error}</p>
           ) : (
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((t) => (
                 <div
                   key={t.id}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-all hover:border-brand-blue-light/30 hover:bg-white/[0.06]"
+                  className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-lg transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03] hover:border-brand-blue-light/40 hover:bg-white/[0.08] hover:shadow-2xl active:scale-[0.98]"
                 >
                   <div className="relative h-44 w-full bg-gradient-to-br from-slate-800 to-slate-900">
                     {t.thumbnail_url ? (
@@ -107,7 +109,7 @@ export default function TemplatesPage() {
                         src={t.thumbnail_url}
                         alt={t.title}
                         loading="lazy"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = "none";
                         }}
@@ -179,7 +181,24 @@ export default function TemplatesPage() {
               )}
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <a
+                href={lineUrl || "#"}
+                target={lineUrl ? "_blank" : undefined}
+                rel={lineUrl ? "noopener noreferrer" : undefined}
+                onClick={(e) => {
+                  if (!lineUrl) e.preventDefault();
+                }}
+                className={cn(
+                  "flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition",
+                  lineUrl
+                    ? "bg-[#06C755] hover:bg-[#05a84a]"
+                    : "cursor-not-allowed bg-white/10 text-white/40"
+                )}
+              >
+                <MessageCircle className="h-4 w-4" />
+                {lineUrl ? "ติดต่อแอดมิน / ติดต่อผู้สร้าง" : "ยังไม่มีลิงก์ LINE"}
+              </a>
               <button
                 onClick={closePreview}
                 className="rounded-xl border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
