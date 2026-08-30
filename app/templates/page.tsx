@@ -161,11 +161,6 @@ export default function TemplatesPage() {
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "การสร้างการชำระเงินล้มเหลว");
-        if (data.free) {
-          // If the template is free but status/price was not in sync, clone directly.
-          await cloneFreeTemplate();
-          return;
-        }
         if (data.url) {
           window.location.href = data.url;
           return;

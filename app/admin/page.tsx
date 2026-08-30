@@ -12,6 +12,7 @@ import {
   LayoutTemplate,
   Gem,
   Newspaper,
+  Image,
 } from "lucide-react";
 import { useSiteStore } from "@/store/useSiteStore";
 import { useSupabaseStatusStore } from "@/store/useSupabaseStatusStore";
@@ -158,6 +159,19 @@ export default function AdminDashboardPage() {
             <div>
               <div className="text-sm font-semibold text-ink">จัดการเนื้อหา & การ์ด</div>
               <div className="text-xs text-ink-faint">เพิ่ม/แก้ไข/ลบ/สลับตำแหน่ง</div>
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/templates"
+            className="group flex items-center gap-4 rounded-xl2 border border-ink/5 bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-card transition-transform duration-300 group-hover:rotate-6">
+              <Image className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-sm font-semibold text-ink">จัดการเทมเพลต</div>
+              <div className="text-xs text-ink-faint">อัปโหลด Thumbnail และตรวจสอบเทมเพลต</div>
             </div>
           </Link>
 

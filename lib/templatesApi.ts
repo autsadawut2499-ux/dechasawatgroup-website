@@ -10,10 +10,20 @@ export interface Template {
   thumbnail_url: string | null;
   price: number;
   status: string;
+  is_public: boolean;
   data_json: Record<string, unknown> | null;
   html: string | null;
   created_at: string;
   updated_at: string;
+}
+
+function getRootHost() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.skynine.com";
+  try {
+    return new URL(siteUrl).host.replace(/^www\./, "");
+  } catch {
+    return "skynine.com";
+  }
 }
 
 export async function listPublishedTemplates(category?: string): Promise<Template[]> {
@@ -36,6 +46,18 @@ export async function listPublishedTemplates(category?: string): Promise<Templat
   return data as Template[];
 }
 
+export async function listAllTemplates(): Promise<Template[]> {
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("templates")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data as Template[];
+}
+
 export async function getTemplate(id: string): Promise<Template | null> {
   if (!supabase) return null;
 
@@ -51,9 +73,33 @@ export async function getTemplate(id: string): Promise<Template | null> {
   return data as Template;
 }
 
+export async function getTemplateById(id: string): Promise<Template | null> {
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("templates")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !data) return null;
+  return data as Template;
+}
+
 export async function getTemplateHtml(id: string): Promise<string | null> {
   const template = await getTemplate(id);
   return template?.html ?? null;
+}
+
+export async function updateTemplateThumbnail(id: string, thumbnailUrl: string): Promise<void> {
+  if (!supabase) throw new Error("Supabase is not configured");
+
+  const { error } = await supabase
+    .from("templates")
+    .update({ thumbnail_url: thumbnailUrl, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) throw new Error(error.message);
 }
 
 export async function cloneTemplateToSite(
@@ -133,7 +179,8 @@ export async function cloneTemplateToSite(
     template_id: templateId,
   });
 
-  const siteUrl = `https://${cleanSubdomain}.dechasawatgroup.com`;
+  const rootHost = getRootHost();
+  const siteUrl = `https://${cleanSubdomain}.${rootHost}`;
   const previewUrl = `/site/${cleanSubdomain}?preview=1`;
 
   return {

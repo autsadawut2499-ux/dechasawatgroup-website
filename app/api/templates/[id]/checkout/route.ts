@@ -39,9 +39,12 @@ export async function POST(
       return NextResponse.json({ error: "Invalid subdomain" }, { status: 400 });
     }
 
-    // Free templates go straight to clone; no checkout needed.
+    // Free templates should use /clone directly, not checkout.
     if (template.price <= 0) {
-      return NextResponse.json({ free: true, template_id: id });
+      return NextResponse.json(
+        { error: "Free templates should use the clone endpoint" },
+        { status: 400 }
+      );
     }
 
     if (!isStripeConfigured()) {
