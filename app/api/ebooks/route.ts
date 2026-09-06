@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { listPublishedEbooks } from "@/lib/ebooksApi";
 
+// This list changes whenever an admin publishes/unpublishes a book — it must
+// never be prerendered or cached at build time.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const ebooks = await listPublishedEbooks();
