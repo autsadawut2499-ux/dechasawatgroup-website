@@ -38,6 +38,29 @@ export const EBOOK_FILES_BUCKET = "ebook-files";
 /** Signed URLs live for 10 minutes — long enough to start reading/downloading. */
 export const EBOOK_SIGNED_URL_TTL_SECONDS = 600;
 
+export const EBOOK_LOCALES = ["th", "en", "zh"] as const;
+export type EbookLocale = (typeof EBOOK_LOCALES)[number];
+
+export const EBOOK_LOCALE_LABELS: Record<EbookLocale, string> = {
+  th: "ไทย",
+  en: "English",
+  zh: "中文",
+};
+
+export interface EbookFile {
+  id: string;
+  ebook_id: string;
+  locale: EbookLocale;
+  file_path: string;
+  file_type: string;
+}
+
+/** Public-safe file info — never exposes the private storage path. */
+export interface EbookFileMeta {
+  locale: EbookLocale;
+  file_type: string;
+}
+
 /* ------------------------------ public reads ----------------------------- */
 
 export async function listPublishedEbooks(): Promise<Ebook[]> {
@@ -72,17 +95,19 @@ export async function getEbook(id: string): Promise<Ebook | null> {
 
 /* ------------------------------- admin CRUD ------------------------------ */
 
-export async function listAllEbooks(): Promise<Ebook[]> {
+export async function listAllEbooks(): Promise<(Ebook & { files?: EbookFileMeta[] })[]> {
   const sb = getServerSupabase();
   if (!sb) return [];
 
   const { data, error } = await sb
     .from("ebooks")
-    .select("*")
+    .select("*, ebook_files(locale, file_type)")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
-  return data as Ebook[];
+  return (data as Array<Ebook & { ebook_files?: EbookFileMeta[] }>).map(
+    ({ ebook_files, ...ebook }) => ({ ...ebook, files: ebook_files ?? [] })
+  );
 }
 
 export async function getEbookById(id: string): Promise<Ebook | null> {
@@ -223,6 +248,85 @@ export async function listEbookOrders(ebookId?: string): Promise<EbookOrder[]> {
   const { data, error } = await query;
   if (error || !data) return [];
   return data as EbookOrder[];
+}
+
+/* --------------------------- per-language files -------------------------- */
+
+/** File metadata safe to return to public clients (no storage paths). */
+export async function listEbookFileMeta(ebookId: string): Promise<EbookFileMeta[]> {
+  const sb = getServerSupabase();
+  if (!sb) return [];
+
+  const { data, error } = await sb
+    .from("ebook_files")
+    .select("locale, file_type")
+    .eq("ebook_id", ebookId);
+
+  if (error || !data) return [];
+  return data as EbookFileMeta[];
+}
+
+export async function listEbookFiles(ebookId: string): Promise<EbookFile[]> {
+  const sb = getServerSupabase();
+  if (!sb) return [];
+
+  const { data, error } = await sb
+    .from("ebook_files")
+    .select("*")
+    .eq("ebook_id", ebookId);
+
+  if (error || !data) return [];
+  return data as EbookFile[];
+}
+
+export async function upsertEbookFile(
+  ebookId: string,
+  locale: EbookLocale,
+  filePath: string,
+  fileType: string
+): Promise<void> {
+  const sb = getServerSupabase();
+  if (!sb) throw new Error("Supabase is not configured");
+
+  const { error } = await sb.from("ebook_files").upsert(
+    {
+      ebook_id: ebookId,
+      locale,
+      file_path: filePath,
+      file_type: fileType,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "ebook_id,locale" }
+  );
+
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Picks the storage path for a requested locale, falling back to the legacy
+ * single `ebooks.file_path` column when no per-language file exists.
+ */
+export async function resolveEbookFilePath(
+  ebook: Ebook,
+  locale?: string | null
+): Promise<{ file_path: string; file_type: string } | null> {
+  const files = await listEbookFiles(ebook.id);
+
+  if (locale) {
+    const match = files.find((f) => f.locale === locale);
+    if (match) return { file_path: match.file_path, file_type: match.file_type };
+    return null;
+  }
+
+  if (files.length > 0) {
+    const first = files[0];
+    return { file_path: first.file_path, file_type: first.file_type };
+  }
+
+  if (ebook.file_path) {
+    return { file_path: ebook.file_path, file_type: ebook.file_type };
+  }
+  return null;
 }
 
 /* --------------------------------- storage -------------------------------- */

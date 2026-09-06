@@ -3,8 +3,11 @@ import { getServerSupabase } from "@/lib/supabaseServer";
 import {
   EBOOK_ASSETS_BUCKET,
   EBOOK_FILES_BUCKET,
+  EBOOK_LOCALES,
+  type EbookLocale,
   getEbookAssetPublicUrl,
   updateEbook,
+  upsertEbookFile,
 } from "@/lib/ebooksApi";
 
 type UploadKind = "cover" | "sample" | "file";
@@ -38,8 +41,18 @@ export async function POST(
     }
 
     const safeName = file.name.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
-    const filename = `${Date.now()}-${safeName}`;
     const isPrivateFile = kind === "file";
+
+    const langParam = request.nextUrl.searchParams.get("lang");
+    const locale: EbookLocale | null =
+      isPrivateFile && EBOOK_LOCALES.includes(langParam as EbookLocale)
+        ? (langParam as EbookLocale)
+        : isPrivateFile
+          ? "th"
+          : null;
+
+    const langPrefix = locale ? `${locale}-` : "";
+    const filename = `${langPrefix}${Date.now()}-${safeName}`;
     const bucket = isPrivateFile ? EBOOK_FILES_BUCKET : EBOOK_ASSETS_BUCKET;
     const folder =
       kind === "cover" ? "covers" : kind === "sample" ? "samples" : "books";
@@ -60,8 +73,17 @@ export async function POST(
     if (isPrivateFile) {
       const ext = safeName.split(".").pop() || "pdf";
       const fileType = ext === "epub" ? "epub" : "pdf";
-      await updateEbook(id, { file_path: path, file_type: fileType });
-      return NextResponse.json({ ok: true, file_path: path, file_type: fileType });
+      if (locale) {
+        await upsertEbookFile(id, locale, path, fileType);
+      } else {
+        await updateEbook(id, { file_path: path, file_type: fileType });
+      }
+      return NextResponse.json({
+        ok: true,
+        file_path: path,
+        file_type: fileType,
+        locale,
+      });
     }
 
     const publicUrl = getEbookAssetPublicUrl(path);

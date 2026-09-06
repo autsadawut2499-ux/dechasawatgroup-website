@@ -5,6 +5,7 @@ import {
   createEbookFileSignedUrl,
   getEbookById,
   recordEbookDownload,
+  resolveEbookFilePath,
 } from "@/lib/ebooksApi";
 
 /**
@@ -20,11 +21,20 @@ export async function GET(
   const { id } = params;
   const sessionId = request.nextUrl.searchParams.get("session_id") || "";
   const mode = request.nextUrl.searchParams.get("mode") === "download" ? "download" : "inline";
+  const lang = request.nextUrl.searchParams.get("lang");
 
   try {
     const ebook = await getEbookById(id);
-    if (!ebook || !ebook.file_path) {
+    if (!ebook) {
       return NextResponse.json({ error: "ไม่พบไฟล์ E-Book" }, { status: 404 });
+    }
+
+    const target = await resolveEbookFilePath(ebook, lang);
+    if (!target) {
+      return NextResponse.json(
+        { error: "ไม่มีไฟล์สำหรับภาษานี้" },
+        { status: 404 }
+      );
     }
 
     if (!sessionId) {
@@ -60,9 +70,11 @@ export async function GET(
       }
     }
 
-    const filename = `${ebook.title.replace(/[^a-z0-9ก-๙ _-]/gi, "").trim() || "ebook"}.${ebook.file_type === "epub" ? "epub" : "pdf"}`;
+    const baseName = ebook.title.replace(/[^a-z0-9ก-๙ _-]/gi, "").trim() || "ebook";
+    const langSuffix = lang ? `-${lang}` : "";
+    const filename = `${baseName}${langSuffix}.${target.file_type === "epub" ? "epub" : "pdf"}`;
     const signedUrl = await createEbookFileSignedUrl(
-      ebook.file_path,
+      target.file_path,
       mode === "download" ? { download: filename } : undefined
     );
 

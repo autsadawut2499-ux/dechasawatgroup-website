@@ -16,13 +16,15 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { useSiteStore } from "@/store/useSiteStore";
-import type { Ebook } from "@/lib/ebooksApi";
+import type { Ebook, EbookFileMeta } from "@/lib/ebooksApi";
+import { EBOOK_LOCALE_LABELS } from "@/lib/ebooksApi";
 
 export function EbookDetailClient({ id }: { id: string }) {
   const router = useRouter();
   const contactEmail = useSiteStore((s) => s.content.contact.email);
 
   const [ebook, setEbook] = useState<Ebook | null>(null);
+  const [files, setFiles] = useState<EbookFileMeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -35,6 +37,7 @@ export function EbookDetailClient({ id }: { id: string }) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "โหลด E-Book ไม่สำเร็จ");
         setEbook(data.ebook as Ebook);
+        setFiles((data.files as EbookFileMeta[]) ?? []);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "โหลด E-Book ไม่สำเร็จ"))
       .finally(() => setLoading(false));
@@ -128,9 +131,22 @@ export function EbookDetailClient({ id }: { id: string }) {
                     />
                   </div>
 
+                  {files.length > 0 && (
+                    <div className="mt-3 flex items-center justify-center gap-1.5">
+                      {files.map((f) => (
+                        <span
+                          key={f.locale}
+                          className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink-soft"
+                        >
+                          {EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase()}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   <button
                     onClick={handleBuy}
-                    disabled={buying || !ebook.file_path}
+                    disabled={buying || (!ebook.file_path && files.length === 0)}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient py-3 text-sm font-semibold text-white shadow-card transition hover:shadow-card-lg disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {buying ? (
@@ -145,7 +161,7 @@ export function EbookDetailClient({ id }: { id: string }) {
                         : "รับหนังสือฟรี"}
                   </button>
 
-                  {!ebook.file_path && (
+                  {!ebook.file_path && files.length === 0 && (
                     <p className="mt-2 text-center text-xs text-amber-600">
                       กำลังเตรียมไฟล์ — เปิดขายเร็ว ๆ นี้
                     </p>
@@ -242,7 +258,12 @@ export function EbookDetailClient({ id }: { id: string }) {
                     </li>
                     <li className="flex items-center gap-2">
                       <Download className="h-4 w-4 text-brand-blue" />
-                      ไฟล์{ebook.file_type === "epub" ? " EPUB" : " PDF"} สำหรับดาวน์โหลดเก็บไว้อ่านออฟไลน์
+                      ไฟล์สำหรับดาวน์โหลดเก็บไว้อ่านออฟไลน์
+                      {files.length > 1
+                        ? ` (${files.length} ภาษา: ${files.map((f) => EBOOK_LOCALE_LABELS[f.locale] ?? f.locale).join(" / ")})`
+                        : ebook.file_type === "epub"
+                          ? " (EPUB)"
+                          : " (PDF)"}
                     </li>
                     <li className="flex items-center gap-2">
                       <LifeBuoy className="h-4 w-4 text-brand-blue" />

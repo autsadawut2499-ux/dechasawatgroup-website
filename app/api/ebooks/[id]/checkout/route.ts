@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStripe, isStripeConfigured, toStripeAmountThb } from "@/lib/stripe";
-import { createEbookOrder, getEbookById } from "@/lib/ebooksApi";
+import { createEbookOrder, getEbookById, resolveEbookFilePath } from "@/lib/ebooksApi";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.dechasawatgroup.com").replace(
   /\/$/,
@@ -19,7 +19,8 @@ export async function POST(
       return NextResponse.json({ error: "ไม่พบ E-Book" }, { status: 404 });
     }
 
-    if (!ebook.file_path) {
+    const deliverable = await resolveEbookFilePath(ebook);
+    if (!deliverable) {
       return NextResponse.json(
         { error: "E-Book นี้ยังไม่มีไฟล์ให้ดาวน์โหลด" },
         { status: 400 }

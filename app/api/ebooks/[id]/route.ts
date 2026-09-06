@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getEbook, recordEbookView } from "@/lib/ebooksApi";
+import { getEbook, listEbookFileMeta, recordEbookView } from "@/lib/ebooksApi";
 
 export async function GET(
   _request: NextRequest,
@@ -14,7 +14,8 @@ export async function GET(
     // Fire-and-forget: a slow counter write shouldn't delay the detail payload.
     recordEbookView(ebook.id).catch(() => {});
 
-    return NextResponse.json({ ebook });
+    const files = await listEbookFileMeta(ebook.id);
+    return NextResponse.json({ ebook, files });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load ebook";
     return NextResponse.json({ error: message }, { status: 500 });

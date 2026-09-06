@@ -17,6 +17,15 @@ import {
   XCircle,
 } from "lucide-react";
 import type { Ebook, EbookOrder } from "@/lib/ebooksApi";
+import { EBOOK_LOCALE_LABELS, type EbookLocale } from "@/lib/ebooksApi";
+
+type AdminEbook = Ebook & { files?: { locale: string; file_type: string }[] };
+
+const FILE_LOCALES: { locale: EbookLocale; label: string }[] = [
+  { locale: "th", label: EBOOK_LOCALE_LABELS.th },
+  { locale: "en", label: EBOOK_LOCALE_LABELS.en },
+  { locale: "zh", label: EBOOK_LOCALE_LABELS.zh },
+];
 
 const EMPTY_FORM = {
   title: "",
@@ -32,7 +41,7 @@ const EMPTY_FORM = {
 type UploadKind = "cover" | "sample" | "file";
 
 export default function AdminEbooksPage() {
-  const [ebooks, setEbooks] = useState<Ebook[]>([]);
+  const [ebooks, setEbooks] = useState<AdminEbook[]>([]);
   const [orders, setOrders] = useState<EbookOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,21 +101,30 @@ export default function AdminEbooksPage() {
     }
   };
 
-  const handleUpload = async (ebook: Ebook, kind: UploadKind, file: File | null) => {
+  const handleUpload = async (
+    ebook: AdminEbook,
+    kind: UploadKind,
+    file: File | null,
+    lang?: string
+  ) => {
     if (!file) return;
-    const key = `${ebook.id}:${kind}`;
+    const key = `${ebook.id}:${kind}${lang ? `:${lang}` : ""}`;
     setUploading((u) => ({ ...u, [key]: true }));
     setMsg(ebook.id, null);
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch(`/api/admin/ebooks/${ebook.id}/upload?kind=${kind}`, {
+      const qs = lang ? `&lang=${lang}` : "";
+      const res = await fetch(`/api/admin/ebooks/${ebook.id}/upload?kind=${kind}${qs}`, {
         method: "POST",
         body: form,
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "อัปโหลดล้มเหลว");
-      setMsg(ebook.id, `อัปโหลด${kind === "cover" ? "ปก" : kind === "sample" ? "ตัวอย่าง" : "ไฟล์"}สำเร็จ`);
+      setMsg(
+        ebook.id,
+        `อัปโหลด${kind === "cover" ? "ปก" : kind === "sample" ? "ตัวอย่าง" : `ไฟล์${lang ? ` (${lang.toUpperCase()})` : ""}`}สำเร็จ`
+      );
       load();
     } catch (err) {
       setMsg(ebook.id, err instanceof Error ? err.message : "อัปโหลดล้มเหลว");
@@ -571,7 +589,11 @@ export default function AdminEbooksPage() {
                           </span>
                           <span className="flex items-center gap-1">
                             <FileText className="h-3.5 w-3.5" />
-                            {book.file_path ? `ไฟล์ ${book.file_type?.toUpperCase()}` : "ยังไม่มีไฟล์"}
+                            {book.files && book.files.length > 0
+                              ? `ไฟล์: ${book.files.map((f) => f.locale.toUpperCase()).join("/")}`
+                              : book.file_path
+                                ? `ไฟล์ ${book.file_type?.toUpperCase()}`
+                                : "ยังไม่มีไฟล์"}
                           </span>
                         </p>
                         <div className="flex gap-2">
@@ -614,7 +636,6 @@ export default function AdminEbooksPage() {
                         [
                           { kind: "cover" as UploadKind, label: "อัปโหลดปก", accept: "image/*" },
                           { kind: "sample" as UploadKind, label: "อัปโหลดตัวอย่างฟรี", accept: ".pdf" },
-                          { kind: "file" as UploadKind, label: "อัปโหลดไฟล์เล่ม (PDF/EPUB)", accept: ".pdf,.epub" },
                         ]
                       ).map((u) => {
                         const key = `${book.id}:${u.kind}`;
@@ -639,6 +660,46 @@ export default function AdminEbooksPage() {
                           </label>
                         );
                       })}
+
+                      <div className="rounded-lg bg-surface-off p-2">
+                        <p className="mb-2 text-[11px] font-semibold text-ink-faint">
+                          ไฟล์เล่มแยกตามภาษา (PDF/EPUB)
+                        </p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {FILE_LOCALES.map(({ locale, label }) => {
+                            const key = `${book.id}:file:${locale}`;
+                            const uploaded = book.files?.some((f) => f.locale === locale);
+                            return (
+                              <label
+                                key={locale}
+                                className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-2 text-[11px] font-medium transition ${
+                                  uploaded
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-600"
+                                    : "border-ink/15 text-ink-soft hover:border-brand-blue/40 hover:text-brand-blue"
+                                }`}
+                              >
+                                {uploading[key] ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : uploaded ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Upload className="h-3.5 w-3.5" />
+                                )}
+                                {label}
+                                <input
+                                  type="file"
+                                  accept=".pdf,.epub"
+                                  className="hidden"
+                                  disabled={uploading[key]}
+                                  onChange={(e) =>
+                                    handleUpload(book, "file", e.target.files?.[0] || null, locale)
+                                  }
+                                />
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -14,6 +14,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { useSiteStore } from "@/store/useSiteStore";
+import type { EbookFileMeta } from "@/lib/ebooksApi";
+import { EBOOK_LOCALE_LABELS } from "@/lib/ebooksApi";
 
 type VerifyState =
   | { status: "checking" }
@@ -31,6 +33,7 @@ function EbookSuccessContent() {
   const contactEmail = useSiteStore((s) => s.content.contact.email);
 
   const [state, setState] = useState<VerifyState>({ status: "checking" });
+  const [files, setFiles] = useState<EbookFileMeta[]>([]);
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
@@ -54,7 +57,13 @@ function EbookSuccessContent() {
         if (cancelled) return;
 
         if (res.ok && data.status === "paid") {
-          setState({ status: "paid", ebook_id: data.ebook_id || ebookId });
+          const paidEbookId = data.ebook_id || ebookId;
+          setState({ status: "paid", ebook_id: paidEbookId });
+          // Load which language files are available for this book.
+          fetch(`/api/ebooks/${paidEbookId}`)
+            .then((r) => r.json())
+            .then((d) => setFiles((d.files as EbookFileMeta[]) ?? []))
+            .catch(() => {});
           return;
         }
         if (!res.ok && data.status !== "pending") {
@@ -119,24 +128,66 @@ function EbookSuccessContent() {
                   เลือกอ่านออนไลน์หรือดาวน์โหลดไฟล์ไว้ในเครื่องได้ทันที
                 </p>
 
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                  <a
-                    href={`${fileBase(state.ebook_id)}&mode=inline`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-3.5 text-sm font-semibold text-white shadow-card transition hover:shadow-card-lg"
-                  >
-                    <BookOpenText className="h-5 w-5" />
-                    อ่านออนไลน์ทันที
-                  </a>
-                  <a
-                    href={`${fileBase(state.ebook_id)}&mode=download`}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-5 py-3.5 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
-                  >
-                    <Download className="h-5 w-5" />
-                    ดาวน์โหลดไฟล์
-                  </a>
-                </div>
+                {files.length > 1 ? (
+                  <div className="mt-8 space-y-3 text-left">
+                    <p className="text-center text-sm font-semibold text-ink">
+                      เลือกภาษาที่ต้องการ
+                    </p>
+                    {files.map((f) => {
+                      const label = EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase();
+                      return (
+                        <div
+                          key={f.locale}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 px-4 py-3"
+                        >
+                          <span className="text-sm font-medium text-ink">
+                            {label}{" "}
+                            <span className="text-xs text-ink-faint">
+                              ({f.file_type.toUpperCase()})
+                            </span>
+                          </span>
+                          <span className="flex gap-2">
+                            <a
+                              href={`${fileBase(state.ebook_id)}&mode=inline&lang=${f.locale}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1.5 rounded-lg bg-brand-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-card transition hover:shadow-card-lg"
+                            >
+                              <BookOpenText className="h-4 w-4" />
+                              อ่านออนไลน์
+                            </a>
+                            <a
+                              href={`${fileBase(state.ebook_id)}&mode=download&lang=${f.locale}`}
+                              className="flex items-center gap-1.5 rounded-lg border border-brand-blue/30 bg-white px-3.5 py-2 text-xs font-semibold text-brand-blue transition hover:bg-brand-blue/5"
+                            >
+                              <Download className="h-4 w-4" />
+                              ดาวน์โหลด
+                            </a>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                    <a
+                      href={`${fileBase(state.ebook_id)}&mode=inline${files[0] ? `&lang=${files[0].locale}` : ""}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-3.5 text-sm font-semibold text-white shadow-card transition hover:shadow-card-lg"
+                    >
+                      <BookOpenText className="h-5 w-5" />
+                      อ่านออนไลน์ทันที
+                    </a>
+                    <a
+                      href={`${fileBase(state.ebook_id)}&mode=download${files[0] ? `&lang=${files[0].locale}` : ""}`}
+                      className="flex items-center justify-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-5 py-3.5 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
+                    >
+                      <Download className="h-5 w-5" />
+                      ดาวน์โหลดไฟล์
+                    </a>
+                  </div>
+                )}
 
                 <p className="mt-6 text-xs leading-relaxed text-ink-faint">
                   ลิงก์ไฟล์มีอายุ 10 นาที — หากหมดอายุให้กลับมาที่หน้านี้แล้วกดใหม่อีกครั้ง
