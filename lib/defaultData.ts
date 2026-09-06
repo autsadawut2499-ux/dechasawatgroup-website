@@ -13,6 +13,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { id: "nav_blog", label: "บทความ", href: "/blog" },
       { id: "nav_templates", label: "เทมเพลต", href: "/templates" },
       { id: "nav_ebook", label: "E-BOOK", href: "/ebook" },
+      { id: "nav_appstore", label: "APP STORE", href: "/appstore" },
       { id: "nav_contact", label: "ติดต่อเรา", href: "/#contact" },
     ],
     ctaLabel: "เริ่มต้นโปรเจกต์",
