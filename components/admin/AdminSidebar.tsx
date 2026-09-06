@@ -12,6 +12,7 @@ import {
   ExternalLink,
   PanelsTopLeft,
   Image,
+  BookOpen,
 } from "lucide-react";
 import { logoutAdmin } from "@/lib/auth";
 import { useContactMessages } from "@/hooks/useContactMessages";
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "ภาพรวม", icon: LayoutDashboard },
   { href: "/admin/content", label: "จัดการเนื้อหา & การ์ด", icon: PanelsTopLeft },
   { href: "/admin/templates", label: "เทมเพลต", icon: Image },
+  { href: "/admin/ebooks", label: "E-Book", icon: BookOpen },
   { href: "/admin/layout-customizer", label: "ปรับแต่งเลย์เอาต์", icon: LayoutTemplate },
   { href: "/admin/messages", label: "ข้อความติดต่อ", icon: MessageSquareText },
 ];

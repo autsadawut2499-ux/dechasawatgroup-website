@@ -1,0 +1,82 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { getServerSupabase } from "@/lib/supabaseServer";
+import {
+  createEbookFileSignedUrl,
+  getEbookById,
+  recordEbookDownload,
+} from "@/lib/ebooksApi";
+
+/**
+ * Unlocks the book file after payment. Redirects to a short-lived signed URL
+ * on the private "ebook-files" bucket.
+ *   ?mode=inline    → opens in the browser (Instant Read)
+ *   ?mode=download  → forces a download dialog
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const { id } = params;
+  const sessionId = request.nextUrl.searchParams.get("session_id") || "";
+  const mode = request.nextUrl.searchParams.get("mode") === "download" ? "download" : "inline";
+
+  try {
+    const ebook = await getEbookById(id);
+    if (!ebook || !ebook.file_path) {
+      return NextResponse.json({ error: "ไม่พบไฟล์ E-Book" }, { status: 404 });
+    }
+
+    if (!sessionId) {
+      return NextResponse.json({ error: "กรุณาระบุ session_id" }, { status: 400 });
+    }
+
+    if (sessionId.startsWith("free_")) {
+      const sb = getServerSupabase();
+      const { data: order } = sb
+        ? await sb
+            .from("ebook_orders")
+            .select("id,status")
+            .eq("session_id", sessionId)
+            .eq("ebook_id", id)
+            .single()
+        : { data: null };
+
+      if (!order || order.status !== "paid") {
+        return NextResponse.json({ error: "ยังไม่ได้ยืนยันสิทธิ์" }, { status: 402 });
+      }
+    } else {
+      if (!isStripeConfigured()) {
+        return NextResponse.json({ error: "Stripe is not configured" }, { status: 503 });
+      }
+      const stripe = getStripe();
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+      if (session.metadata?.type !== "ebook" || session.metadata?.ebookId !== id) {
+        return NextResponse.json({ error: "Session ไม่ตรงกับ E-Book นี้" }, { status: 403 });
+      }
+      if (session.payment_status !== "paid") {
+        return NextResponse.json({ error: "ยังไม่มีการชำระเงิน" }, { status: 402 });
+      }
+    }
+
+    const filename = `${ebook.title.replace(/[^a-z0-9ก-๙ _-]/gi, "").trim() || "ebook"}.${ebook.file_type === "epub" ? "epub" : "pdf"}`;
+    const signedUrl = await createEbookFileSignedUrl(
+      ebook.file_path,
+      mode === "download" ? { download: filename } : undefined
+    );
+
+    if (!signedUrl) {
+      return NextResponse.json({ error: "ไม่สามารถสร้างลิงก์ไฟล์ได้" }, { status: 500 });
+    }
+
+    if (mode === "download") {
+      recordEbookDownload(ebook.id).catch(() => {});
+    }
+
+    return NextResponse.redirect(signedUrl);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "เกิดข้อผิดพลาด";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
