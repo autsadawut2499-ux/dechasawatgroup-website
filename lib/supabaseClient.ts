@@ -13,6 +13,13 @@ if (!isSupabaseConfigured && typeof window !== "undefined") {
   );
 }
 
+// Next.js caches outgoing fetch() calls inside route handlers — Supabase reads
+// must always hit the database or admin changes won't show up.
+const noStoreFetch: typeof fetch = (input, init) =>
+  fetch(input, { ...init, cache: "no-store" });
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl as string, supabaseAnonKey as string)
+  ? createClient(supabaseUrl as string, supabaseAnonKey as string, {
+      global: { fetch: noStoreFetch },
+    })
   : null;

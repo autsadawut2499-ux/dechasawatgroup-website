@@ -12,5 +12,7 @@ export function getServerSupabase(): SupabaseClient | null {
   if (!url || !key) return null;
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Same as the public client: never let Next.js cache Supabase reads.
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   });
 }

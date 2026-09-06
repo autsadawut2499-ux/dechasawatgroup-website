@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getEbook, listEbookFileMeta, recordEbookView } from "@/lib/ebooksApi";
 
+// Always query Supabase fresh — admin uploads must show up immediately.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: { id: string } }
