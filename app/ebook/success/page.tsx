@@ -189,6 +189,14 @@ function EbookSuccessContent() {
                   </div>
                 )}
 
+                <a
+                  href={`/ebook/open/${state.ebook_id}?session_id=${encodeURIComponent(sessionId)}`}
+                  className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-ink/10 bg-surface-off px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand-blue/40 hover:text-brand-blue"
+                >
+                  <BookOpenText className="h-4 w-4" />
+                  เปิดหน้าอ่าน E-Book (Reader Screen)
+                </a>
+
                 <p className="mt-6 text-xs leading-relaxed text-ink-faint">
                   ลิงก์ไฟล์มีอายุ 10 นาที — หากหมดอายุให้กลับมาที่หน้านี้แล้วกดใหม่อีกครั้ง
                   เก็บ URL หน้านี้ไว้เพื่อเข้าถึงซ้ำได้ภายหลัง
