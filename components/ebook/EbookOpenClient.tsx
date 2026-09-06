@@ -59,6 +59,16 @@ export function EbookOpenClient({ id }: { id: string }) {
     }
   }, [id, sessionId]);
 
+  // Keep the selected locale inside what this session is allowed to read —
+  // per-language purchases narrow the picker once verify answers.
+  useEffect(() => {
+    if (!sessionId || !purchasedLocale) return;
+    const allowed = files.filter((f) => f.locale === purchasedLocale);
+    if (allowed.length > 0 && !allowed.some((f) => f.locale === locale)) {
+      setLocale(allowed[0].locale);
+    }
+  }, [sessionId, purchasedLocale, files, locale]);
+
   const fileUrl = (mode: "inline" | "download") =>
     `/api/ebooks/${id}/file?session_id=${encodeURIComponent(sessionId)}&mode=${mode}${locale ? `&lang=${locale}` : ""}`;
 

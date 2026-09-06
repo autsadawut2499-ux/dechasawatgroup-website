@@ -54,7 +54,7 @@ export interface EbookFile {
   id: string;
   ebook_id: string;
   locale: EbookLocale;
-  file_path: string;
+  file_path: string | null;
   file_type: string;
   cover_url: string | null;
   sample_url: string | null;
@@ -108,7 +108,7 @@ export async function listAllEbooks(): Promise<(Ebook & { files?: EbookFileMeta[
 
   const { data, error } = await sb
     .from("ebooks")
-    .select("*, ebook_files(locale, file_type, cover_url, sample_url)")
+    .select("*, ebook_files(locale, file_type, file_path, cover_url, sample_url)")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
@@ -262,18 +262,24 @@ export async function listEbookOrders(ebookId?: string): Promise<EbookOrder[]> {
 
 /* --------------------------- per-language files -------------------------- */
 
-/** File metadata safe to return to public clients (no storage paths). */
+/**
+ * File metadata safe to return to public clients (no storage paths).
+ * Only locales that actually have a readable book file are listed — a row
+ * that only carries a cover or sample shouldn't surface a language picker.
+ */
 export async function listEbookFileMeta(ebookId: string): Promise<EbookFileMeta[]> {
   const sb = getServerSupabase();
   if (!sb) return [];
 
   const { data, error } = await sb
     .from("ebook_files")
-    .select("locale, file_type, cover_url, sample_url")
+    .select("locale, file_type, cover_url, sample_url, file_path")
     .eq("ebook_id", ebookId);
 
   if (error || !data) return [];
-  return data as EbookFileMeta[];
+  return (data as Array<EbookFileMeta & { file_path: string | null }>)
+    .filter((row) => Boolean(row.file_path))
+    .map(({ file_path: _path, ...meta }) => meta);
 }
 
 export async function listEbookFiles(ebookId: string): Promise<EbookFile[]> {
@@ -324,15 +330,16 @@ export async function resolveEbookFilePath(
   locale?: string | null
 ): Promise<{ file_path: string; file_type: string } | null> {
   const files = await listEbookFiles(ebook.id);
+  const withFile = files.filter((f) => Boolean(f.file_path));
 
   if (locale) {
-    const match = files.find((f) => f.locale === locale);
-    if (match) return { file_path: match.file_path, file_type: match.file_type };
+    const match = withFile.find((f) => f.locale === locale);
+    if (match?.file_path) return { file_path: match.file_path, file_type: match.file_type };
     return null;
   }
 
-  if (files.length > 0) {
-    const first = files[0];
+  const first = withFile[0];
+  if (first?.file_path) {
     return { file_path: first.file_path, file_type: first.file_type };
   }
 

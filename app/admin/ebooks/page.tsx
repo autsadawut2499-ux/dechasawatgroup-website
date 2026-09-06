@@ -20,7 +20,13 @@ import type { Ebook, EbookOrder } from "@/lib/ebooksApi";
 import { EBOOK_LOCALE_LABELS, type EbookLocale } from "@/lib/ebooksApi";
 
 type AdminEbook = Ebook & {
-  files?: { locale: string; file_type: string; cover_url: string | null; sample_url: string | null }[];
+  files?: {
+    locale: string;
+    file_type: string;
+    file_path: string | null;
+    cover_url: string | null;
+    sample_url: string | null;
+  }[];
 };
 
 const FILE_LOCALES: { locale: EbookLocale; label: string }[] = [
@@ -617,8 +623,8 @@ export default function AdminEbooksPage() {
                           </span>
                           <span className="flex items-center gap-1">
                             <FileText className="h-3.5 w-3.5" />
-                            {book.files && book.files.length > 0
-                              ? `ไฟล์: ${book.files.map((f) => f.locale.toUpperCase()).join("/")}`
+                            {book.files && book.files.some((f) => f.file_path)
+                              ? `ไฟล์: ${book.files.filter((f) => f.file_path).map((f) => f.locale.toUpperCase()).join("/")}`
                               : book.file_path
                                 ? `ไฟล์ ${book.file_type?.toUpperCase()}`
                                 : "ยังไม่มีไฟล์"}
@@ -706,7 +712,7 @@ export default function AdminEbooksPage() {
                                 kind: "file",
                                 label: "เล่ม",
                                 accept: ".pdf,.epub",
-                                done: Boolean(fileRow),
+                                done: Boolean(fileRow?.file_path),
                               },
                               {
                                 kind: "cover",
