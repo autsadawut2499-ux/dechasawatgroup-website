@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { fetchPublishedBlogPosts } from "@/lib/blogApi";
 import { fetchPublishedGeneratedSites } from "@/lib/generatedSitesApi";
+import { listPublishedEbooks } from "@/lib/ebooksApi";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 
 /**
@@ -54,10 +55,20 @@ async function getPublishedGeneratedSites() {
   }
 }
 
+async function getPublishedEbooks() {
+  if (!isSupabaseConfigured) return [];
+  try {
+    return await listPublishedEbooks();
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, generatedSites] = await Promise.all([
+  const [posts, generatedSites, ebooks] = await Promise.all([
     getPublishedBlogPosts(),
     getPublishedGeneratedSites(),
+    getPublishedEbooks(),
   ]);
   const now = new Date();
 
@@ -95,10 +106,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
-      url: absoluteUrl("/editor"),
+      url: absoluteUrl("/ebook"),
       lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.8,
     },
     {
       url: absoluteUrl("/templates"),
@@ -122,5 +133,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...blogEntries, ...generatedSiteEntries];
+  const ebookEntries: MetadataRoute.Sitemap = ebooks.map((ebook) => ({
+    url: absoluteUrl(`/ebook/${ebook.id}`),
+    lastModified: new Date(ebook.updated_at),
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries, ...generatedSiteEntries, ...ebookEntries];
 }

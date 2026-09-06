@@ -29,6 +29,52 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function EbookDetailPage({ params }: PageProps) {
-  return <EbookDetailClient id={params.id} />;
+export default async function EbookDetailPage({ params }: PageProps) {
+  const ebook = await getEbook(params.id);
+
+  const jsonLd = ebook
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Book",
+            "@id": `${SITE_URL}/ebook/${ebook.id}#book`,
+            name: ebook.title,
+            ...(ebook.author ? { author: { "@type": "Person", name: ebook.author } } : {}),
+            ...(ebook.description ? { description: ebook.description } : {}),
+            ...(ebook.tagline ? { alternativeHeadline: ebook.tagline } : {}),
+            ...(ebook.cover_url ? { image: ebook.cover_url } : {}),
+            bookFormat: "https://schema.org/EBook",
+            url: `${SITE_URL}/ebook/${ebook.id}`,
+          },
+          {
+            "@type": "Product",
+            name: ebook.title,
+            ...(ebook.cover_url ? { image: ebook.cover_url } : {}),
+            description: ebook.description || ebook.tagline || "",
+            offers: {
+              "@type": "Offer",
+              price: Number(ebook.price).toFixed(2),
+              priceCurrency: "THB",
+              availability: "https://schema.org/InStock",
+              url: `${SITE_URL}/ebook/${ebook.id}`,
+            },
+          },
+        ],
+      }
+    : null;
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // Structured data must be inlined as raw JSON for crawlers.
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <EbookDetailClient id={params.id} />
+    </>
+  );
 }
