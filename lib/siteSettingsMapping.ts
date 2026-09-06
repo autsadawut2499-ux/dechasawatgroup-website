@@ -10,7 +10,12 @@ const REMOVED_NAV_IDS = new Set(["nav_digital_warehouse", "nav_digital_store"]);
 
 function isRetiredNavLink(link: NavLink) {
   if (REMOVED_NAV_IDS.has(link.id)) return true;
-  return /marketplace\.flutterflow\.io/i.test(link.href);
+  if (/marketplace\.flutterflow\.io/i.test(link.href)) return true;
+  // Custom "E-BOOK" menu entries saved before the dedicated /ebook page
+  // existed (e.g. pointing at the pricing/editor screens) must not survive —
+  // the canonical nav_ebook default always points at /ebook.
+  if (/^e-?book$/i.test(link.label.trim()) && !/^\/ebook/i.test(link.href)) return true;
+  return false;
 }
 
 export function mergeNavbarWithDefaults(

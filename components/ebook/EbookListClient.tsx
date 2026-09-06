@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, Loader2, ShoppingCart, Tag } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -10,6 +11,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Ebook } from "@/lib/ebooksApi";
 
 export function EbookListClient() {
+  const router = useRouter();
   const [ebooks, setEbooks] = useState<Ebook[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,11 +21,18 @@ export function EbookListClient() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "โหลด E-Book ไม่สำเร็จ");
-        setEbooks((data.ebooks as Ebook[]) ?? []);
+        const list = (data.ebooks as Ebook[]) ?? [];
+        // Single-title store: skip the catalog grid and land on the book
+        // (cover + free sample + buy) immediately.
+        if (list.length === 1) {
+          router.replace(`/ebook/${list[0].id}`);
+          return;
+        }
+        setEbooks(list);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "โหลด E-Book ไม่สำเร็จ"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [router]);
 
   return (
     <>
