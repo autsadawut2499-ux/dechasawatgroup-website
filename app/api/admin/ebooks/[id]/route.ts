@@ -21,6 +21,9 @@ export async function PUT(
     if (body.price !== undefined) fields.price = Number(body.price || 0);
     if (body.status !== undefined) fields.status = body.status;
     if (body.is_public !== undefined) fields.is_public = Boolean(body.is_public);
+    if (body.purchase_scope !== undefined) {
+      fields.purchase_scope = body.purchase_scope === "per_locale" ? "per_locale" : "all";
+    }
     if (body.cover_url !== undefined) fields.cover_url = body.cover_url;
     if (body.sample_url !== undefined) fields.sample_url = body.sample_url;
 

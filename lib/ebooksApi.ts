@@ -15,6 +15,8 @@ export interface Ebook {
   sample_url: string | null;
   status: string;
   is_public: boolean;
+  /** 'all' = one purchase unlocks every language; 'per_locale' = pay per language. */
+  purchase_scope: "all" | "per_locale" | string;
   view_count: number;
   download_count: number;
   created_at: string;
@@ -28,6 +30,7 @@ export interface EbookOrder {
   email: string | null;
   amount: number;
   currency: string;
+  locale: string | null;
   status: "pending" | "paid" | "refunded" | string;
   created_at: string;
   paid_at: string | null;
@@ -53,12 +56,16 @@ export interface EbookFile {
   locale: EbookLocale;
   file_path: string;
   file_type: string;
+  cover_url: string | null;
+  sample_url: string | null;
 }
 
 /** Public-safe file info — never exposes the private storage path. */
 export interface EbookFileMeta {
   locale: EbookLocale;
   file_type: string;
+  cover_url: string | null;
+  sample_url: string | null;
 }
 
 /* ------------------------------ public reads ----------------------------- */
@@ -101,7 +108,7 @@ export async function listAllEbooks(): Promise<(Ebook & { files?: EbookFileMeta[
 
   const { data, error } = await sb
     .from("ebooks")
-    .select("*, ebook_files(locale, file_type)")
+    .select("*, ebook_files(locale, file_type, cover_url, sample_url)")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
@@ -134,6 +141,7 @@ export type EbookUpsertFields = Partial<
     | "sample_url"
     | "status"
     | "is_public"
+    | "purchase_scope"
   >
 >;
 
@@ -203,6 +211,7 @@ export async function createEbookOrder(input: {
   email?: string | null;
   amount: number;
   currency?: string;
+  locale?: string | null;
 }): Promise<void> {
   const sb = getServerSupabase();
   if (!sb) return;
@@ -214,6 +223,7 @@ export async function createEbookOrder(input: {
       email: input.email ?? null,
       amount: input.amount,
       currency: input.currency ?? "thb",
+      locale: input.locale ?? null,
       status: "pending",
     },
     { onConflict: "session_id" }
@@ -259,7 +269,7 @@ export async function listEbookFileMeta(ebookId: string): Promise<EbookFileMeta[
 
   const { data, error } = await sb
     .from("ebook_files")
-    .select("locale, file_type")
+    .select("locale, file_type, cover_url, sample_url")
     .eq("ebook_id", ebookId);
 
   if (error || !data) return [];
@@ -282,8 +292,12 @@ export async function listEbookFiles(ebookId: string): Promise<EbookFile[]> {
 export async function upsertEbookFile(
   ebookId: string,
   locale: EbookLocale,
-  filePath: string,
-  fileType: string
+  fields: {
+    file_path?: string;
+    file_type?: string;
+    cover_url?: string;
+    sample_url?: string;
+  }
 ): Promise<void> {
   const sb = getServerSupabase();
   if (!sb) throw new Error("Supabase is not configured");
@@ -292,8 +306,7 @@ export async function upsertEbookFile(
     {
       ebook_id: ebookId,
       locale,
-      file_path: filePath,
-      file_type: fileType,
+      ...fields,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "ebook_id,locale" }

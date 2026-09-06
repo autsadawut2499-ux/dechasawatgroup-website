@@ -29,6 +29,25 @@ export async function POST(
 
     const body = await request.json().catch(() => ({}));
     const email = typeof body?.email === "string" && body.email.trim() ? body.email.trim() : null;
+    const lang = typeof body?.lang === "string" && body.lang.trim() ? body.lang.trim() : null;
+
+    // Per-language sales require the buyer to pick an uploaded locale.
+    const perLocale = ebook.purchase_scope === "per_locale";
+    if (perLocale) {
+      if (!lang) {
+        return NextResponse.json(
+          { error: "กรุณาเลือกภาษาของ E-Book" },
+          { status: 400 }
+        );
+      }
+      const target = await resolveEbookFilePath(ebook, lang);
+      if (!target) {
+        return NextResponse.json(
+          { error: "ไม่มีไฟล์สำหรับภาษาที่เลือก" },
+          { status: 400 }
+        );
+      }
+    }
 
     // Free ebooks don't need Stripe — the verify endpoint handles them.
     if (Number(ebook.price) <= 0) {
@@ -38,6 +57,7 @@ export async function POST(
         session_id: sessionId,
         email,
         amount: 0,
+        locale: lang,
       });
       return NextResponse.json({ free: true, ebook_id: ebook.id, session_id: sessionId });
     }
@@ -70,6 +90,7 @@ export async function POST(
       metadata: {
         type: "ebook",
         ebookId: id,
+        locale: lang ?? "",
       },
     });
 
@@ -85,6 +106,7 @@ export async function POST(
       session_id: session.id,
       email,
       amount: Number(ebook.price),
+      locale: lang,
     });
 
     return NextResponse.json({ url: session.url });

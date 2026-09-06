@@ -43,13 +43,13 @@ export async function POST(
     const safeName = file.name.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
     const isPrivateFile = kind === "file";
 
+    // Per-language assets: any kind can target a locale; book files must have one.
     const langParam = request.nextUrl.searchParams.get("lang");
-    const locale: EbookLocale | null =
-      isPrivateFile && EBOOK_LOCALES.includes(langParam as EbookLocale)
-        ? (langParam as EbookLocale)
-        : isPrivateFile
-          ? "th"
-          : null;
+    const locale: EbookLocale | null = EBOOK_LOCALES.includes(langParam as EbookLocale)
+      ? (langParam as EbookLocale)
+      : isPrivateFile
+        ? "th"
+        : null;
 
     const langPrefix = locale ? `${locale}-` : "";
     const filename = `${langPrefix}${Date.now()}-${safeName}`;
@@ -74,7 +74,7 @@ export async function POST(
       const ext = safeName.split(".").pop() || "pdf";
       const fileType = ext === "epub" ? "epub" : "pdf";
       if (locale) {
-        await upsertEbookFile(id, locale, path, fileType);
+        await upsertEbookFile(id, locale, { file_path: path, file_type: fileType });
       } else {
         await updateEbook(id, { file_path: path, file_type: fileType });
       }
@@ -89,6 +89,14 @@ export async function POST(
     const publicUrl = getEbookAssetPublicUrl(path);
     if (!publicUrl) {
       throw new Error("ไม่สามารถสร้าง Public URL ได้");
+    }
+
+    if (locale) {
+      // Localized cover / free sample stored on the ebook_files row.
+      await upsertEbookFile(id, locale, {
+        [kind === "cover" ? "cover_url" : "sample_url"]: publicUrl,
+      });
+      return NextResponse.json({ ok: true, url: publicUrl, locale });
     }
 
     if (kind === "cover") {

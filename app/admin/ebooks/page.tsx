@@ -19,7 +19,9 @@ import {
 import type { Ebook, EbookOrder } from "@/lib/ebooksApi";
 import { EBOOK_LOCALE_LABELS, type EbookLocale } from "@/lib/ebooksApi";
 
-type AdminEbook = Ebook & { files?: { locale: string; file_type: string }[] };
+type AdminEbook = Ebook & {
+  files?: { locale: string; file_type: string; cover_url: string | null; sample_url: string | null }[];
+};
 
 const FILE_LOCALES: { locale: EbookLocale; label: string }[] = [
   { locale: "th", label: EBOOK_LOCALE_LABELS.th },
@@ -36,6 +38,7 @@ const EMPTY_FORM = {
   price: 0,
   status: "draft",
   is_public: false,
+  purchase_scope: "all",
 };
 
 type UploadKind = "cover" | "sample" | "file";
@@ -157,6 +160,7 @@ export default function AdminEbooksPage() {
           price: changes.price,
           status: changes.status,
           is_public: changes.is_public,
+          purchase_scope: changes.purchase_scope,
         }),
       });
       const data = await res.json();
@@ -374,6 +378,17 @@ export default function AdminEbooksPage() {
                   className="w-full rounded-lg border border-ink/10 bg-surface-off px-3 py-2 text-sm text-ink outline-none focus:border-brand-blue"
                 />
               </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-ink-soft">รูปแบบการขาย</label>
+                <select
+                  value={newBook.purchase_scope}
+                  onChange={(e) => setNewBook({ ...newBook, purchase_scope: e.target.value })}
+                  className="w-full rounded-lg border border-ink/10 bg-surface-off px-3 py-2 text-sm text-ink outline-none focus:border-brand-blue"
+                >
+                  <option value="all">ซื้อครั้งเดียว ปลดล็อกทุกภาษา</option>
+                  <option value="per_locale">ขายแยกตามภาษา</option>
+                </select>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-ink-soft">สถานะ</label>
@@ -517,6 +532,19 @@ export default function AdminEbooksPage() {
                         >
                           <option value="draft">Draft</option>
                           <option value="published">Published</option>
+                        </select>
+                        <select
+                          value={edit.purchase_scope ?? book.purchase_scope ?? "all"}
+                          onChange={(e) =>
+                            setEditing((p) => ({
+                              ...p,
+                              [book.id]: { ...edit, purchase_scope: e.target.value },
+                            }))
+                          }
+                          className="w-full rounded-lg border border-ink/10 bg-surface-off px-3 py-2 text-sm text-ink outline-none focus:border-brand-blue"
+                        >
+                          <option value="all">ซื้อครั้งเดียว ปลดล็อกทุกภาษา</option>
+                          <option value="per_locale">ขายแยกตามภาษา</option>
                         </select>
                         <div className="flex items-center gap-2">
                           <input
@@ -663,39 +691,81 @@ export default function AdminEbooksPage() {
 
                       <div className="rounded-lg bg-surface-off p-2">
                         <p className="mb-2 text-[11px] font-semibold text-ink-faint">
-                          ไฟล์เล่มแยกตามภาษา (PDF/EPUB)
+                          ไฟล์เล่ม / ปก / ตัวอย่าง แยกตามภาษา
                         </p>
-                        <div className="grid grid-cols-3 gap-1.5">
+                        <div className="space-y-1.5">
                           {FILE_LOCALES.map(({ locale, label }) => {
-                            const key = `${book.id}:file:${locale}`;
-                            const uploaded = book.files?.some((f) => f.locale === locale);
+                            const fileRow = book.files?.find((f) => f.locale === locale);
+                            const slots: {
+                              kind: UploadKind;
+                              label: string;
+                              accept: string;
+                              done: boolean;
+                            }[] = [
+                              {
+                                kind: "file",
+                                label: "เล่ม",
+                                accept: ".pdf,.epub",
+                                done: Boolean(fileRow),
+                              },
+                              {
+                                kind: "cover",
+                                label: "ปก",
+                                accept: "image/*",
+                                done: Boolean(fileRow?.cover_url),
+                              },
+                              {
+                                kind: "sample",
+                                label: "ตัวอย่าง",
+                                accept: ".pdf",
+                                done: Boolean(fileRow?.sample_url),
+                              },
+                            ];
                             return (
-                              <label
+                              <div
                                 key={locale}
-                                className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-2 text-[11px] font-medium transition ${
-                                  uploaded
-                                    ? "border-emerald-300 bg-emerald-50 text-emerald-600"
-                                    : "border-ink/15 text-ink-soft hover:border-brand-blue/40 hover:text-brand-blue"
-                                }`}
+                                className="flex items-center gap-2 rounded-lg border border-ink/10 bg-white px-2 py-1.5"
                               >
-                                {uploading[key] ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : uploaded ? (
-                                  <CheckCircle2 className="h-3.5 w-3.5" />
-                                ) : (
-                                  <Upload className="h-3.5 w-3.5" />
-                                )}
-                                {label}
-                                <input
-                                  type="file"
-                                  accept=".pdf,.epub"
-                                  className="hidden"
-                                  disabled={uploading[key]}
-                                  onChange={(e) =>
-                                    handleUpload(book, "file", e.target.files?.[0] || null, locale)
-                                  }
-                                />
-                              </label>
+                                <span className="w-12 shrink-0 text-[11px] font-bold text-ink">
+                                  {label}
+                                </span>
+                                {slots.map((s) => {
+                                  const key = `${book.id}:${s.kind}:${locale}`;
+                                  return (
+                                    <label
+                                      key={s.kind}
+                                      className={`flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-md border border-dashed px-1.5 py-1.5 text-[10px] font-medium transition ${
+                                        s.done
+                                          ? "border-emerald-300 bg-emerald-50 text-emerald-600"
+                                          : "border-ink/15 text-ink-soft hover:border-brand-blue/40 hover:text-brand-blue"
+                                      }`}
+                                    >
+                                      {uploading[key] ? (
+                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                      ) : s.done ? (
+                                        <CheckCircle2 className="h-3 w-3" />
+                                      ) : (
+                                        <Upload className="h-3 w-3" />
+                                      )}
+                                      {s.label}
+                                      <input
+                                        type="file"
+                                        accept={s.accept}
+                                        className="hidden"
+                                        disabled={uploading[key]}
+                                        onChange={(e) =>
+                                          handleUpload(
+                                            book,
+                                            s.kind,
+                                            e.target.files?.[0] || null,
+                                            locale
+                                          )
+                                        }
+                                      />
+                                    </label>
+                                  );
+                                })}
+                              </div>
                             );
                           })}
                         </div>

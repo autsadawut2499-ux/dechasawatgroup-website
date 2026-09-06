@@ -16,8 +16,17 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { useSiteStore } from "@/store/useSiteStore";
-import type { Ebook, EbookFileMeta } from "@/lib/ebooksApi";
+import type { Ebook, EbookFileMeta, EbookLocale } from "@/lib/ebooksApi";
 import { EBOOK_LOCALE_LABELS } from "@/lib/ebooksApi";
+
+/** Picks the best uploaded locale from the visitor's browser language. */
+function detectEbookLocale(files: EbookFileMeta[]): EbookLocale | null {
+  if (files.length === 0) return null;
+  const nav = (typeof navigator !== "undefined" ? navigator.language : "").toLowerCase();
+  const preferred: EbookLocale = nav.startsWith("th") ? "th" : nav.startsWith("zh") ? "zh" : "en";
+  const available = files.map((f) => f.locale);
+  return available.includes(preferred) ? preferred : available[0];
+}
 
 export function EbookDetailClient({ id }: { id: string }) {
   const router = useRouter();
@@ -25,6 +34,7 @@ export function EbookDetailClient({ id }: { id: string }) {
 
   const [ebook, setEbook] = useState<Ebook | null>(null);
   const [files, setFiles] = useState<EbookFileMeta[]>([]);
+  const [locale, setLocale] = useState<EbookLocale | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -37,11 +47,16 @@ export function EbookDetailClient({ id }: { id: string }) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "โหลด E-Book ไม่สำเร็จ");
         setEbook(data.ebook as Ebook);
-        setFiles((data.files as EbookFileMeta[]) ?? []);
+        const f = (data.files as EbookFileMeta[]) ?? [];
+        setFiles(f);
+        setLocale(detectEbookLocale(f));
       })
       .catch((err) => setError(err instanceof Error ? err.message : "โหลด E-Book ไม่สำเร็จ"))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const activeFile = files.find((f) => f.locale === locale) ?? null;
+  const perLocale = ebook?.purchase_scope === "per_locale";
 
   const handleBuy = async () => {
     if (!ebook) return;
@@ -52,7 +67,10 @@ export function EbookDetailClient({ id }: { id: string }) {
       const res = await fetch(`/api/ebooks/${ebook.id}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() || undefined }),
+        body: JSON.stringify({
+          email: email.trim() || undefined,
+          lang: locale ?? undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "ไม่สามารถสร้างการชำระเงินได้");
@@ -91,10 +109,10 @@ export function EbookDetailClient({ id }: { id: string }) {
               <div>
                 <div className="overflow-hidden rounded-2xl border border-ink/5 bg-slate-100 shadow-soft">
                   <div className="relative aspect-[3/4] w-full">
-                    {ebook.cover_url ? (
+                    {activeFile?.cover_url || ebook.cover_url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- admin-provided URLs can be any external host
                       <img
-                        src={ebook.cover_url}
+                        src={activeFile?.cover_url || ebook.cover_url || ""}
                         alt={ebook.title}
                         className="h-full w-full object-cover"
                       />
@@ -132,15 +150,25 @@ export function EbookDetailClient({ id }: { id: string }) {
                   </div>
 
                   {files.length > 0 && (
-                    <div className="mt-3 flex items-center justify-center gap-1.5">
-                      {files.map((f) => (
-                        <span
-                          key={f.locale}
-                          className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink-soft"
-                        >
-                          {EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase()}
-                        </span>
-                      ))}
+                    <div className="mt-3">
+                      <p className="mb-1.5 text-center text-[11px] font-medium text-ink-faint">
+                        {perLocale ? "เลือกภาษาที่ต้องการซื้อ" : "ภาษาที่มีในเล่มนี้"}
+                      </p>
+                      <div className="flex items-center justify-center gap-1.5">
+                        {files.map((f) => (
+                          <button
+                            key={f.locale}
+                            onClick={() => setLocale(f.locale)}
+                            className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+                              locale === f.locale
+                                ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
+                                : "border-ink/10 bg-white text-ink-soft hover:border-brand-blue/30"
+                            }`}
+                          >
+                            {EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase()}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
 
@@ -157,7 +185,7 @@ export function EbookDetailClient({ id }: { id: string }) {
                     {buying
                       ? "กำลังพาไปชำระเงิน..."
                       : Number(ebook.price) > 0
-                        ? "ซื้อหนังสือ / Buy Now"
+                        ? `ซื้อหนังสือ / Buy Now${perLocale && locale ? ` (${EBOOK_LOCALE_LABELS[locale]})` : ""}`
                         : "รับหนังสือฟรี"}
                   </button>
 
@@ -216,34 +244,52 @@ export function EbookDetailClient({ id }: { id: string }) {
                   </div>
                 )}
 
-                {/* Free sample */}
-                {ebook.sample_url && (
+                {/* Free sample — per language when available */}
+                {(ebook.sample_url || files.some((f) => f.sample_url)) && (
                   <div className="mt-8 rounded-2xl border border-brand-blue/15 bg-brand-gradient-soft/50 p-5">
                     <h2 className="flex items-center gap-2 text-base font-bold text-ink">
                       <BookOpenText className="h-5 w-5 text-brand-blue" />
                       อ่านตัวอย่างฟรี
                     </h2>
                     <p className="mt-1 text-sm text-ink-soft">
-                      ลองอ่านเนื้อหาบางส่วนก่อนตัดสินใจซื้อ
+                      ลองอ่านเนื้อหาบางส่วน (1 หน้า) ของแต่ละภาษาก่อนตัดสินใจซื้อ
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3">
-                      <a
-                        href={ebook.sample_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-4 py-2 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
-                      >
-                        <BookOpenText className="h-4 w-4" />
-                        Read Sample
-                      </a>
-                      <a
-                        href={ebook.sample_url}
-                        download
-                        className="flex items-center gap-2 rounded-xl border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-brand-blue"
-                      >
-                        <Download className="h-4 w-4" />
-                        ดาวน์โหลดตัวอย่าง
-                      </a>
+                      {files
+                        .filter((f) => f.sample_url)
+                        .map((f) => (
+                          <a
+                            key={f.locale}
+                            href={f.sample_url!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-4 py-2 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
+                          >
+                            <BookOpenText className="h-4 w-4" />
+                            Read Sample · {EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase()}
+                          </a>
+                        ))}
+                      {ebook.sample_url && (
+                        <a
+                          href={ebook.sample_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-4 py-2 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
+                        >
+                          <BookOpenText className="h-4 w-4" />
+                          Read Sample
+                        </a>
+                      )}
+                      {ebook.sample_url && (
+                        <a
+                          href={ebook.sample_url}
+                          download
+                          className="flex items-center gap-2 rounded-xl border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-brand-blue"
+                        >
+                          <Download className="h-4 w-4" />
+                          ดาวน์โหลดตัวอย่าง
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}

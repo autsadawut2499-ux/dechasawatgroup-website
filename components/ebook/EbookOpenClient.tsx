@@ -7,6 +7,14 @@ import { BookOpen, BookOpenText, Download, Loader2 } from "lucide-react";
 import type { Ebook, EbookFileMeta, EbookLocale } from "@/lib/ebooksApi";
 import { EBOOK_LOCALE_LABELS } from "@/lib/ebooksApi";
 
+/** Picks the best uploaded locale from the visitor's browser language. */
+function detectEbookLocale(files: EbookFileMeta[]): EbookLocale {
+  const nav = (typeof navigator !== "undefined" ? navigator.language : "").toLowerCase();
+  const preferred: EbookLocale = nav.startsWith("th") ? "th" : nav.startsWith("zh") ? "zh" : "en";
+  const available = files.map((f) => f.locale);
+  return available.includes(preferred) ? preferred : available[0];
+}
+
 /**
  * E-reader entry screen: the book cover sits dead-center on a dark,
  * atmospheric backdrop. Purchased readers open/download the file from here;
@@ -18,6 +26,7 @@ export function EbookOpenClient({ id }: { id: string }) {
 
   const [ebook, setEbook] = useState<Ebook | null>(null);
   const [files, setFiles] = useState<EbookFileMeta[]>([]);
+  const [purchasedLocale, setPurchasedLocale] = useState<string | null>(null);
   const [locale, setLocale] = useState<EbookLocale | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,14 +39,38 @@ export function EbookOpenClient({ id }: { id: string }) {
         setEbook(data.ebook as Ebook);
         const f = (data.files as EbookFileMeta[]) ?? [];
         setFiles(f);
-        if (f.length > 0) setLocale(f[0].locale);
+        if (f.length > 0) setLocale(detectEbookLocale(f));
       })
       .catch((err) => setError(err instanceof Error ? err.message : "โหลด E-Book ไม่สำเร็จ"))
       .finally(() => setLoading(false));
-  }, [id]);
+
+    // Ask which locale this session paid for (per-language purchases).
+    if (sessionId) {
+      fetch("/api/ebooks/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, ebook_id: id }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.locale) setPurchasedLocale(d.locale);
+        })
+        .catch(() => {});
+    }
+  }, [id, sessionId]);
 
   const fileUrl = (mode: "inline" | "download") =>
     `/api/ebooks/${id}/file?session_id=${encodeURIComponent(sessionId)}&mode=${mode}${locale ? `&lang=${locale}` : ""}`;
+
+  // Per-language purchases only expose the locale that was paid for.
+  const visibleFiles =
+    sessionId && purchasedLocale
+      ? files.filter((f) => f.locale === purchasedLocale)
+      : files;
+
+  const activeFile = visibleFiles.find((f) => f.locale === locale) ?? null;
+  const coverUrl = activeFile?.cover_url || ebook?.cover_url || null;
+  const sampleUrl = activeFile?.sample_url || null;
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0a0f1e] px-6 text-white">
@@ -64,10 +97,10 @@ export function EbookOpenClient({ id }: { id: string }) {
               className="relative"
             >
               <div className="relative aspect-[3/4] w-56 overflow-hidden rounded-2xl shadow-[0_30px_80px_-20px_rgba(59,110,246,0.45),0_20px_40px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:w-64">
-                {ebook.cover_url ? (
+                {coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- admin-provided cover URL
                   <img
-                    src={ebook.cover_url}
+                    src={coverUrl}
                     alt={ebook.title}
                     className="h-full w-full object-cover"
                   />
@@ -106,14 +139,14 @@ export function EbookOpenClient({ id }: { id: string }) {
             </motion.div>
 
             {/* Language picker (when multiple editions exist) */}
-            {files.length > 1 && (
+            {visibleFiles.length > 0 && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
                 className="mt-6 flex gap-2"
               >
-                {files.map((f) => (
+                {visibleFiles.map((f) => (
                   <button
                     key={f.locale}
                     onClick={() => setLocale(f.locale)}
@@ -156,13 +189,26 @@ export function EbookOpenClient({ id }: { id: string }) {
                   </a>
                 </>
               ) : (
-                <a
-                  href={`/ebook/${id}`}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-6 py-4 text-base font-bold text-white shadow-[0_10px_40px_-10px_rgba(59,110,246,0.7)] transition-all duration-300 hover:shadow-[0_15px_50px_-10px_rgba(59,110,246,0.9)] active:scale-[0.98]"
-                >
-                  <BookOpenText className="h-5 w-5" />
-                  ดูรายละเอียด / ซื้อ E-Book
-                </a>
+                <>
+                  {sampleUrl && (
+                    <a
+                      href={sampleUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-2xl border border-brand-blue-light/40 bg-brand-blue/20 px-6 py-4 text-base font-bold text-white transition hover:bg-brand-blue/30"
+                    >
+                      <BookOpenText className="h-5 w-5" />
+                      อ่านตัวอย่างฟรี (1 หน้า)
+                    </a>
+                  )}
+                  <a
+                    href={`/ebook/${id}`}
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-6 py-4 text-base font-bold text-white shadow-[0_10px_40px_-10px_rgba(59,110,246,0.7)] transition-all duration-300 hover:shadow-[0_15px_50px_-10px_rgba(59,110,246,0.9)] active:scale-[0.98]"
+                  >
+                    <BookOpenText className="h-5 w-5" />
+                    ดูรายละเอียด / ซื้อ E-Book
+                  </a>
+                </>
               )}
             </motion.div>
           </>

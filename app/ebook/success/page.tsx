@@ -34,6 +34,8 @@ function EbookSuccessContent() {
 
   const [state, setState] = useState<VerifyState>({ status: "checking" });
   const [files, setFiles] = useState<EbookFileMeta[]>([]);
+  const [purchasedLocale, setPurchasedLocale] = useState<string | null>(null);
+  const [scope, setScope] = useState<string>("all");
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
@@ -59,10 +61,14 @@ function EbookSuccessContent() {
         if (res.ok && data.status === "paid") {
           const paidEbookId = data.ebook_id || ebookId;
           setState({ status: "paid", ebook_id: paidEbookId });
+          setPurchasedLocale(data.locale ?? null);
           // Load which language files are available for this book.
           fetch(`/api/ebooks/${paidEbookId}`)
             .then((r) => r.json())
-            .then((d) => setFiles((d.files as EbookFileMeta[]) ?? []))
+            .then((d) => {
+              setFiles((d.files as EbookFileMeta[]) ?? []);
+              setScope(d.ebook?.purchase_scope === "per_locale" ? "per_locale" : "all");
+            })
             .catch(() => {});
           return;
         }
@@ -96,6 +102,12 @@ function EbookSuccessContent() {
   const fileBase = (ebookIdForFile: string) =>
     `/api/ebooks/${ebookIdForFile}/file?session_id=${encodeURIComponent(sessionId)}`;
 
+  // Per-locale purchases only expose the language that was paid for.
+  const visibleFiles =
+    scope === "per_locale" && purchasedLocale
+      ? files.filter((f) => f.locale === purchasedLocale)
+      : files;
+
   return (
     <>
       <Navbar theme="light" forceSolid />
@@ -128,12 +140,12 @@ function EbookSuccessContent() {
                   เลือกอ่านออนไลน์หรือดาวน์โหลดไฟล์ไว้ในเครื่องได้ทันที
                 </p>
 
-                {files.length > 1 ? (
+                {visibleFiles.length > 1 ? (
                   <div className="mt-8 space-y-3 text-left">
                     <p className="text-center text-sm font-semibold text-ink">
                       เลือกภาษาที่ต้องการ
                     </p>
-                    {files.map((f) => {
+                    {visibleFiles.map((f) => {
                       const label = EBOOK_LOCALE_LABELS[f.locale] ?? f.locale.toUpperCase();
                       return (
                         <div
@@ -171,7 +183,7 @@ function EbookSuccessContent() {
                 ) : (
                   <div className="mt-8 grid gap-4 sm:grid-cols-2">
                     <a
-                      href={`${fileBase(state.ebook_id)}&mode=inline${files[0] ? `&lang=${files[0].locale}` : ""}`}
+                      href={`${fileBase(state.ebook_id)}&mode=inline${visibleFiles[0] ? `&lang=${visibleFiles[0].locale}` : ""}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-3.5 text-sm font-semibold text-white shadow-card transition hover:shadow-card-lg"
@@ -180,7 +192,7 @@ function EbookSuccessContent() {
                       อ่านออนไลน์ทันที
                     </a>
                     <a
-                      href={`${fileBase(state.ebook_id)}&mode=download${files[0] ? `&lang=${files[0].locale}` : ""}`}
+                      href={`${fileBase(state.ebook_id)}&mode=download${visibleFiles[0] ? `&lang=${visibleFiles[0].locale}` : ""}`}
                       className="flex items-center justify-center gap-2 rounded-xl border border-brand-blue/30 bg-white px-5 py-3.5 text-sm font-semibold text-brand-blue transition hover:bg-brand-blue/5"
                     >
                       <Download className="h-5 w-5" />

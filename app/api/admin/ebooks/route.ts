@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
       price: Number(price || 0),
       status: status || "draft",
       is_public: Boolean(is_public),
+      purchase_scope: body.purchase_scope === "per_locale" ? "per_locale" : "all",
     });
 
     return NextResponse.json({ ok: true, id });

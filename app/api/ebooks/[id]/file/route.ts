@@ -21,20 +21,12 @@ export async function GET(
   const { id } = params;
   const sessionId = request.nextUrl.searchParams.get("session_id") || "";
   const mode = request.nextUrl.searchParams.get("mode") === "download" ? "download" : "inline";
-  const lang = request.nextUrl.searchParams.get("lang");
+  let lang = request.nextUrl.searchParams.get("lang");
 
   try {
     const ebook = await getEbookById(id);
     if (!ebook) {
       return NextResponse.json({ error: "ไม่พบไฟล์ E-Book" }, { status: 404 });
-    }
-
-    const target = await resolveEbookFilePath(ebook, lang);
-    if (!target) {
-      return NextResponse.json(
-        { error: "ไม่มีไฟล์สำหรับภาษานี้" },
-        { status: 404 }
-      );
     }
 
     if (!sessionId) {
@@ -68,6 +60,28 @@ export async function GET(
       if (session.payment_status !== "paid") {
         return NextResponse.json({ error: "ยังไม่มีการชำระเงิน" }, { status: 402 });
       }
+
+      // Per-language purchases unlock only the locale that was paid for.
+      if (ebook.purchase_scope === "per_locale") {
+        const paidLocale = session.metadata?.locale || null;
+        if (paidLocale) {
+          if (lang && lang !== paidLocale) {
+            return NextResponse.json(
+              { error: "สิทธิ์นี้ใช้ได้เฉพาะภาษาที่ชำระเงิน" },
+              { status: 403 }
+            );
+          }
+          if (!lang) lang = paidLocale;
+        }
+      }
+    }
+
+    const target = await resolveEbookFilePath(ebook, lang);
+    if (!target) {
+      return NextResponse.json(
+        { error: "ไม่มีไฟล์สำหรับภาษานี้" },
+        { status: 404 }
+      );
     }
 
     const baseName = ebook.title.replace(/[^a-z0-9ก-๙ _-]/gi, "").trim() || "ebook";

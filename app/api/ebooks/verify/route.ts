@@ -21,7 +21,12 @@ export async function POST(request: NextRequest) {
       if (!order) {
         return NextResponse.json({ error: "ไม่พบคำสั่งซื้อ" }, { status: 404 });
       }
-      return NextResponse.json({ status: "paid", ebook_id: order.ebook_id, free: true });
+      return NextResponse.json({
+        status: "paid",
+        ebook_id: order.ebook_id,
+        locale: order.locale ?? null,
+        free: true,
+      });
     }
 
     if (!isStripeConfigured()) {
@@ -49,6 +54,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       status: "paid",
       ebook_id: session.metadata.ebookId,
+      locale: session.metadata.locale || null,
       email: session.customer_details?.email ?? null,
       amount: (session.amount_total ?? 0) / 100,
       currency: session.currency ?? "thb",
